@@ -1,40 +1,6 @@
 "use client";
-import { useEffect, useState, type HTMLAttributes } from "react";
-
-// ─── Hook: periodic glitch bursts ───────────────────────────────────────────
-function useGlitch(active: boolean) {
-  const [on, setOn] = useState(false);
-
-  useEffect(() => {
-    if (!active) return;
-
-    let burstTimer: ReturnType<typeof setTimeout>;
-    let resetTimer: ReturnType<typeof setTimeout>;
-
-    const loop = () => {
-      burstTimer = setTimeout(
-        () => {
-          setOn(true);
-          resetTimer = setTimeout(() => {
-            setOn(false);
-            loop();
-          }, 220);
-        },
-        3000 + Math.random() * 5000,
-      );
-    };
-
-    loop();
-
-    return () => {
-      clearTimeout(burstTimer);
-      clearTimeout(resetTimer);
-      setOn(false);
-    };
-  }, [active]);
-
-  return active && on;
-}
+import type { HTMLAttributes } from "react";
+import { useGlitch } from "@/utils/glitch";
 
 type GlitchTextProps = {
   text: string;

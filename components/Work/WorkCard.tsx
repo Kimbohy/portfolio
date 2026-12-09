@@ -66,7 +66,10 @@ function WorkCard({
   return (
     <div className="flex flex-col items-center justify-end min-h-[24rem] gap-28 p-4 md:p-0">
       <div className="flex flex-col lg:flex-row w-full md:pl-20 rounded-lg h-fit">
-        <div className="relative w-full md:w-[700px] left-0 md:left-0">
+        <div
+          data-reveal
+          className="relative w-full md:w-[700px] left-0 md:left-0 [--reveal-travel:6px]"
+        >
           {platform === "mobile" ? (
             <PhoneImages imagePaths={imagePaths} />
           ) : (
@@ -74,18 +77,23 @@ function WorkCard({
           )}
         </div>
         <div className="flex flex-col items-start p-4 md:p-10 mt-8 md:mt-0">
-          {platform === "mobile" && (
-            <span className="mb-1 text-xs uppercase tracking-widest text-secondary/60">
-              Mobile app
-            </span>
-          )}
-          <h3 className="text-3xl md:text-5xl text-secondary">{title}</h3>
-          <p className="text-lg md:text-xl text-secondary mb-2">
-            {description}
-          </p>
-          <p className="text-sm text-secondary/80 mb-4 max-w-md">
-            {longDescription}
-          </p>
+          <div
+            data-reveal
+            className="flex flex-col items-start lg:[--reveal-delay:70ms]"
+          >
+            {platform === "mobile" && (
+              <span className="mb-1 text-xs uppercase tracking-widest text-secondary/60">
+                Mobile app
+              </span>
+            )}
+            <h3 className="text-3xl md:text-5xl text-secondary">{title}</h3>
+            <p className="text-lg md:text-xl text-secondary mb-2">
+              {description}
+            </p>
+            <p className="text-sm text-secondary/80 mb-4 max-w-md">
+              {longDescription}
+            </p>
+          </div>
           <div className="flex flex-wrap gap-4 mt-3 md:mt-5">
             {github && typeof github === "string" ? (
               <a
@@ -162,7 +170,11 @@ function WorkCard({
           </div>
         </div>
       </div>
-      <div className="w-full md:w-1/2 h-[2px] bg-secondary opacity-50"></div>
+      <div
+        aria-hidden="true"
+        data-project-divider
+        className="relative w-full md:w-1/2 h-px bg-secondary/30"
+      />
     </div>
   );
 }

@@ -5,7 +5,7 @@ import PortfolioSections from "@/components/PortfolioSections";
 
 export default function Home() {
   return (
-    <main className="min-h-screen overflow-x-hidden">
+    <main className="min-h-screen overflow-x-clip">
       <Header />
       <ModeScene
         dev={<PortfolioSections mode="dev" />}

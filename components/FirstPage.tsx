@@ -1,10 +1,13 @@
+import type { Mode } from "@/context/PortfolioMode";
 import FlipWordsCp from "./FirstPage/FlipWords";
 import Header from "./FirstPage/Header";
-import { TextHoverEffect } from "./ui/text-hover-effect";
+import ParticleLandscape from "./FirstPage/ParticleLandscape";
 import ScrollButton from "./FirstPage/ScrollButton";
+import { TextHoverEffect } from "./ui/text-hover-effect";
+import styles from "./FirstPage/Hero.module.css";
 
 interface FirstPageProps {
-  mode?: "dev" | "ml";
+  mode?: Mode;
   showHeader?: boolean;
   topId?: string;
   aboutId?: string;
@@ -16,36 +19,28 @@ function FirstPage({
   topId = "top",
   aboutId = "about",
 }: FirstPageProps) {
-  const title = mode === "ml" ? "Data scientist" : "Developer";
-  const backgroundText = mode === "ml" ? "Data science" : "Developer";
-
   return (
-    <div
+    <section
       id={topId}
-      className="relative flex flex-col w-full h-screen overflow-hidden bg-background"
+      className={styles.hero}
+      aria-labelledby={`${topId}-title`}
     >
-      <div className="absolute inset-0 w-full h-full bg-background z-20 [mask-image:radial-gradient(transparent,white)] pointer-events-none" />
       {showHeader && <Header />}
-      <div className="flex flex-col h-full justify-center relative px-4 sm:px-0">
-        <div
-          className="absolute 
-          top-[30vh] sm:top-[40vh] md:top-[40vh] lg:top-[50vh]
-          right-4 sm:right-8 md:right-36 lg:right-72 
-          text-secondary text-2xl sm:text-3xl md:text-5xl lg:text-[6em] 
-          z-[21] pointer-events-none 
-          w-[calc(100%-2rem)] sm:w-full md:w-[20rem] lg:w-[30rem]
-          min-h-[60px] md:min-h-[100px]
-          break-words"
-        >
-          <span className="hidden md:inline-block text-nowrap">{title}</span>
-          <FlipWordsCp mode={mode} />
-        </div>
-        <div className="w-full mt-[15vh] sm:mt-0">
-          <TextHoverEffect text={backgroundText} />
-        </div>
-        <ScrollButton targetId={aboutId} />
+      <ParticleLandscape mode={mode} />
+      <div className={styles.intro}>
+        <p className={styles.welcome}>
+          {mode === "ml" ? "Welcome to ML" : "Welcome"}
+        </p>
+        <h1 className={styles.title} id={`${topId}-title`}>
+          <TextHoverEffect
+            text={mode === "ml" ? "Data scientist" : "Developer"}
+            title={mode === "ml" ? "Data science" : "Developer"}
+          />
+        </h1>
+        <FlipWordsCp mode={mode} />
       </div>
-    </div>
+      <ScrollButton targetId={aboutId} />
+    </section>
   );
 }
 

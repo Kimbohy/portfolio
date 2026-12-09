@@ -10,14 +10,20 @@ function Contact({
 }) {
   return (
     <div id={sectionId} className="pt-20 bg-background">
-      <h2 className="p-3 md:p-5 text-4xl md:text-6xl text-secondary bg-background">
+      <h2
+        data-reveal="heading"
+        className="p-3 md:p-5 text-4xl md:text-6xl text-secondary bg-background"
+      >
         Contact
       </h2>
 
       <div className="flex flex-col min-h-screen bg-background pb-8">
         <Messaging />
 
-        <div className="flex flex-col md:flex-row justify-end gap-7 p-2 md:p-5 mt-auto">
+        <div
+          data-reveal
+          className="flex flex-col md:flex-row justify-end gap-7 p-2 md:p-5 mt-auto"
+        >
           <a
             href="https://github.com/Kimbohy"
             target="_blank"

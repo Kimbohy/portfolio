@@ -155,7 +155,7 @@ export const InfiniteMovingItems = ({
       ref={containerRef}
       className={cn(
         // touch-pan-y : le swipe horizontal est géré en JS, le vertical reste natif
-        "scroller relative z-20 max-w-[1500px] touch-pan-y overflow-hidden [mask-image:linear-gradient(to_right,transparent,white_20%,white_80%,transparent)] cursor-grab",
+        "scroller relative z-20 max-w-[1500px] touch-pan-y touch-pinch-zoom overflow-hidden [mask-image:linear-gradient(to_right,transparent,white_20%,white_80%,transparent)] cursor-grab",
         isDragging && "cursor-grabbing",
         className,
       )}
@@ -171,6 +171,10 @@ export const InfiniteMovingItems = ({
       onTouchStart={(e) => startDrag(e.touches[0].pageX, e.timeStamp)}
       onTouchMove={handleTouchMove}
       onTouchEnd={endDrag}
+      onTouchCancel={() => {
+        velocityRef.current = 0;
+        endDrag();
+      }}
     >
       <ul
         ref={scrollerRef}

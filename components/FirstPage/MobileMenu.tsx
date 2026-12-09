@@ -44,6 +44,9 @@ function MobileMenu({
       {/* Mobile Menu Button */}
       <button
         ref={buttonRef}
+        type="button"
+        aria-label={isMenuOpen ? "Close navigation" : "Open navigation"}
+        aria-expanded={!!isMenuOpen}
         onClick={() => setIsMenuOpen(!isMenuOpen)}
         className="sm:hidden p-2 text-secondary"
       >
@@ -78,7 +81,7 @@ function MobileMenu({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.3 }}
-            className="sm:hidden fixed top-[66.4px] left-0 right-0 bg-white/95 dark:bg-black/85 backdrop-blur-lg"
+            className="sm:hidden fixed top-[66.4px] left-0 right-0 bg-background/95 backdrop-blur-lg"
           >
             <div className="flex flex-col items-center gap-8 py-8">
               <ModeToggle />

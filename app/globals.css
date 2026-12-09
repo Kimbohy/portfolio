@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
-@theme {
+/* The canvas also reads these theme colors at runtime. */
+@theme static {
   /* Main colors */
   --color-primary: #4f46e5; /* Indigo 600 - Main brand color */
   --color-primary-light: #6366f1; /* Indigo 500 - Lighter variant */

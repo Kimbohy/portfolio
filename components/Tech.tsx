@@ -46,7 +46,10 @@ function Tech({ mode = "dev" }: { mode?: "dev" | "ml" }) {
   const techs = mode === "ml" ? mlTechs : devTechs;
 
   return (
-    <div className="pt-2 md:pt-10 bg-background">
+    <div
+      data-reveal
+      className="pt-2 md:pt-10 bg-background [--reveal-travel:4px]"
+    >
       <InfiniteMovingItems
         items={techs}
         suffix="_b"
