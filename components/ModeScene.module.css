@@ -1,6 +1,6 @@
 .scene {
   position: relative;
-  overflow: hidden;
+  overflow: clip;
   min-height: 100vh;
 }
 
@@ -12,7 +12,6 @@
     clip-path 0.6s cubic-bezier(0.4, 0, 0.2, 1),
     opacity 0.45s ease,
     transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-  will-change: clip-path, opacity, transform;
 }
 
 .scene[data-mode="dev"] .panelDev,
@@ -63,14 +62,14 @@
   --color-primary-dark: #115e59;
   --color-secondary: #ecfdf5;
   --color-secondary-light: #ffffff;
-  --color-secondary-dark: #bbf7d0;
+  --color-secondary-dark: var(--color-ml-secondary-dark);
   --color-accent: #22c55e;
   --color-accent-dark: #16a34a;
-  --color-background: #031412;
+  --color-background: var(--color-ml-background);
   --color-background-light: #0b2c27;
   --color-foreground: #ecfdf5;
   --color-foreground-muted: #86efac;
-  --color-border: #14532d;
+  --color-border: var(--color-ml-border);
   --color-card: #0f2f2a;
   --color-card-hover: #16413a;
   --color-gradient-start: #0f766e;
@@ -89,5 +88,69 @@
   .scene[data-mode="dev"] .panelMl,
   .scene[data-mode="ml"] .panelDev {
     transform: translateX(20px);
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .panel[data-scroll-motion] [data-reveal-state="pending"]:not(:focus-within) {
+    opacity: 0.22;
+  }
+
+  .panel[data-scroll-motion="full"]
+    [data-reveal-state="pending"]:not(:focus-within) {
+    translate: 0 var(--reveal-travel, 12px);
+  }
+
+  .panel[data-scroll-motion="full"]
+    [data-reveal-state="seen"]:not(:focus-within) {
+    transition-property: opacity, translate;
+    transition-duration: 480ms;
+    transition-timing-function: cubic-bezier(0.2, 0.65, 0.3, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  .panel[data-scroll-motion="lite"]
+    [data-reveal-state="seen"]:not(:focus-within) {
+    transition: opacity 220ms ease-out;
+  }
+
+  @supports (animation-timeline: view()) {
+    .panel[data-scroll-motion="full"] [data-project-divider] {
+      view-timeline-name: --project-divider;
+    }
+
+    .panel[data-scroll-motion="full"] [data-project-divider]::after {
+      animation: dividerDrift 1ms linear both;
+      animation-timeline: --project-divider;
+    }
+  }
+}
+
+.panel [data-project-divider]::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--color-secondary);
+  box-shadow:
+    -6px 0 var(--color-primary-light),
+    6px 0 var(--color-primary-light);
+}
+
+@keyframes dividerDrift {
+  from {
+    transform: translateX(-12px);
+  }
+  to {
+    transform: translateX(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    transition: none;
   }
 }

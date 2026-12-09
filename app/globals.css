@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
-@theme {
+/* The canvas also reads these theme colors at runtime. */
+@theme static {
   /* Main colors */
   --color-primary: #4f46e5; /* Indigo 600 - Main brand color */
   --color-primary-light: #6366f1; /* Indigo 500 - Lighter variant */
@@ -34,6 +35,11 @@
   --color-border: #334155; /* Slate 700 - Border color */
   --color-card: #1e293b; /* Slate 800 - Card background */
   --color-card-hover: #334155; /* Slate 700 - Card hover state */
+
+  /* Shared by the ML panel and the viewport scrollbar. */
+  --color-ml-background: #031412;
+  --color-ml-border: #14532d;
+  --color-ml-secondary-dark: #bbf7d0;
 
   /* Gradient colors */
   --color-gradient-start: #4f46e5; /* Indigo 600 - Start of gradient */
@@ -80,22 +86,35 @@
 }
 
 /* Custom scrollbar styles */
+:root:has([data-mode="ml"]) {
+  --scrollbar-track: var(--color-ml-background);
+  --scrollbar-thumb: var(--color-ml-border);
+  --scrollbar-thumb-hover: var(--color-ml-secondary-dark);
+}
+
 *::-webkit-scrollbar {
   width: 10px;
 }
 
 *::-webkit-scrollbar-track {
-  background: var(--color-background);
+  background: var(--scrollbar-track, var(--color-background));
 }
 
 *::-webkit-scrollbar-thumb {
-  background-color: var(--color-border);
+  background-color: var(--scrollbar-thumb, var(--color-border));
   border-radius: 10px;
-  border: 3px solid var(--color-background);
+  border: 3px solid var(--scrollbar-track, var(--color-background));
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background-color: var(--color-secondary-dark);
+  background-color: var(--scrollbar-thumb-hover, var(--color-secondary-dark));
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  :root {
+    scrollbar-color: var(--scrollbar-thumb, var(--color-border))
+      var(--scrollbar-track, var(--color-background));
+  }
 }
 
 /* Hide scrollbar for terminal body only */

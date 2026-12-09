@@ -39,7 +39,7 @@ export default function PhoneImages({ imagePaths }: { imagePaths: string[] }) {
           <MotionDiv
             key={image}
             layout
-            className="relative shrink-0 h-full rounded-[1.75rem] border-[5px] border-neutral-800 bg-black overflow-hidden shadow-xl cursor-pointer select-none"
+            className="relative shrink-0 h-full rounded-[1.75rem] border-[5px] border-neutral-800 bg-black overflow-hidden shadow-xl cursor-pointer select-none [touch-action:pan-y_pinch-zoom]!"
             style={{
               aspectRatio: PHONE_RATIO,
               marginLeft: index === 0 ? 0 : `calc(${step} - ${phoneWidth})`,
@@ -54,8 +54,13 @@ export default function PhoneImages({ imagePaths }: { imagePaths: string[] }) {
             dragSnapToOrigin
             dragConstraints={{ left: -120, right: 120 }}
             dragElastic={0.1}
-            onDragEnd={(_event, info) => {
-              if (index === 0 && Math.abs(info.offset.x) > 40) rotate();
+            onDragEnd={(event, info) => {
+              if (
+                index === 0 &&
+                event.type !== "pointercancel" &&
+                Math.abs(info.offset.x) > 40
+              )
+                rotate();
             }}
           >
             <Image

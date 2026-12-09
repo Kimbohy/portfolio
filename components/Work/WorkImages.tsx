@@ -27,7 +27,7 @@ export default function WorkImages({ imagePaths }: { imagePaths: string[] }) {
           <MotionDiv
             key={image}
             layoutId={image}
-            className="w-full max-h-[400px] md:w-[600px] rounded-xl absolute cursor-pointer overflow-hidden select-none"
+            className="w-full max-h-[400px] md:w-[600px] rounded-xl absolute cursor-pointer overflow-hidden select-none [touch-action:pan-y_pinch-zoom]!"
             style={{
               left: `${position}px`,
               bottom: `${position}px`,
@@ -48,7 +48,7 @@ export default function WorkImages({ imagePaths }: { imagePaths: string[] }) {
             dragConstraints={{ left: -170, right: 170, top: -200, bottom: 200 }}
             dragElastic={0.1}
             onDragEnd={(event, info) => {
-              if (index === 0) {
+              if (index === 0 && event.type !== "pointercancel") {
                 const swipeThreshold = 40;
                 if (
                   Math.abs(info.offset.x) > swipeThreshold ||

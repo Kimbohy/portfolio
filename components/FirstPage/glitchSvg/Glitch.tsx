@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useGlitch } from "@/utils/glitch";
 import Image from "next/image";
 
 const path = "/images/logo/";
@@ -10,34 +10,11 @@ const framesName = [
   "Frame 5.svg",
 ];
 
-export default function Glitch() {
-  const [currentFrame, setCurrentFrame] = useState(0);
-
-  useEffect(() => {
-    const changeFrame = () => {
-      let randomFrame;
-      do {
-        randomFrame = Math.floor(Math.random() * framesName.length);
-      } while (randomFrame === currentFrame);
-
-      setCurrentFrame(randomFrame);
-    };
-
-    const randomInterval = () => {
-      if (currentFrame === 0) {
-        return Math.random() * (5000 - 3000) + 3000; // Stay longer on frame 1
-      } else {
-        return Math.random() * (500 - 50) + 50; // Faster on other frames
-      }
-    };
-
-    const interval = setInterval(changeFrame, randomInterval());
-
-    return () => clearInterval(interval);
-  }, [currentFrame]);
+export default function Glitch({ href }: { href: string }) {
+  const currentFrame = useGlitch(true, framesName.length - 1);
 
   return (
-    <a href="#top" className="flex items-center">
+    <a href={href} aria-label="Back to the top" className="flex items-center">
       <div className="relative w-[80px] md:w-[100px]">
         {framesName.map((frame, index) => (
           <Image
