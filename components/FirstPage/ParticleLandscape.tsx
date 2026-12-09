@@ -1,10 +1,14 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { useMode, type Mode } from "@/context/PortfolioMode";
 import { hasLimitedGraphicsBudget } from "@/utils/device";
 import { scheduleGlitches } from "@/utils/glitch";
-import { anomalyPosition, createTerrainRenderer } from "./terrain";
+import {
+  anomalyPosition,
+  createTerrainRenderer,
+  RIPPLE_DURATION,
+} from "./terrain";
 import styles from "./Hero.module.css";
 
 function mountLandscape(
@@ -13,6 +17,7 @@ function mountLandscape(
   back: HTMLCanvasElement,
   front: HTMLCanvasElement,
   echo: HTMLCanvasElement,
+  elapsed: RefObject<number>,
 ) {
   const preference = matchMedia("(prefers-reduced-motion: reduce)");
   const lowPower = hasLimitedGraphicsBudget();
@@ -35,16 +40,16 @@ function mountLandscape(
   let frame = 0;
   let lastDraw: number | undefined;
   let nextDraw = 0;
-  let seconds = 0;
+  let seconds = elapsed.current;
   let interval = 1000 / 24;
   let scrollDirty = false;
   let resizeTimer = 0;
   let stopGlitches: (() => void) | undefined;
 
-  function paint() {
+  function resizeTerrain() {
     const w = host.clientWidth;
     const h = host.clientHeight;
-    if (!w || !h) return;
+    if (!w || !h) return false;
     const compact = lowPower || w < 700;
     // Bound both high-DPI and ultrawide backing stores.
     const dpi = Math.min(
@@ -56,7 +61,7 @@ function mountLandscape(
     const bounds = hero.getBoundingClientRect();
     heroTop = bounds.top + window.scrollY;
     heroHeight = Math.max(1, bounds.height);
-    if (w === width && h === height && dpi === scale) return;
+    if (w === width && h === height && dpi === scale) return false;
     width = w;
     height = h;
     scale = dpi;
@@ -64,6 +69,10 @@ function mountLandscape(
     drawBack = createTerrainRenderer(back, { ...options, distant: true });
     drawFront = createTerrainRenderer(front, { ...options, distant: false });
     interval = 1000 / (lowPower ? 12 : compact ? 18 : 24);
+    return true;
+  }
+
+  function draw() {
     drawBack?.(seconds);
     drawFront?.(seconds);
   }
@@ -87,8 +96,7 @@ function mountLandscape(
     if (now >= nextDraw) {
       if (lastDraw !== undefined)
         seconds += Math.min(now - lastDraw, 120) / 1000;
-      drawBack?.(seconds);
-      drawFront?.(seconds);
+      draw();
       lastDraw = now;
       nextDraw = now + interval - ((now - nextDraw) % interval);
     }
@@ -141,7 +149,9 @@ function mountLandscape(
   function sync() {
     stop();
     if (!inView || document.hidden) return;
-    paint();
+    if (preference.matches) seconds = Math.max(seconds, RIPPLE_DURATION);
+    resizeTerrain();
+    draw();
     if (preference.matches) {
       host.style.removeProperty("--terrain-travel");
       host.style.removeProperty("--hero-exit");
@@ -164,7 +174,7 @@ function mountLandscape(
     clearTimeout(resizeTimer);
     if (inView && !document.hidden) {
       resizeTimer = window.setTimeout(() => {
-        paint();
+        if (resizeTerrain()) draw();
         if (frame) updateScroll();
       }, 140);
     }
@@ -173,6 +183,7 @@ function mountLandscape(
   preference.addEventListener("change", sync);
   document.addEventListener("visibilitychange", sync);
   return () => {
+    elapsed.current = seconds;
     stop();
     visibility.disconnect();
     resize.disconnect();
@@ -187,6 +198,8 @@ export default function ParticleLandscape({ mode }: { mode: Mode }) {
   const far = useRef<HTMLCanvasElement>(null);
   const near = useRef<HTMLCanvasElement>(null);
   const slice = useRef<HTMLCanvasElement>(null);
+  // The canvases unmount when switching modes. Keep each hero's place in its ripple.
+  const elapsed = useRef(0);
 
   useEffect(() => {
     const host = layer.current;
@@ -197,7 +210,7 @@ export default function ParticleLandscape({ mode }: { mode: Mode }) {
     if (!host || !back || !front || !echo || !hero || activeMode !== mode)
       return;
 
-    return mountLandscape(hero, host, back, front, echo);
+    return mountLandscape(hero, host, back, front, echo, elapsed);
   }, [mode, activeMode]);
 
   if (activeMode !== mode) return null;

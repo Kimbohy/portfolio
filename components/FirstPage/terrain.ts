@@ -57,9 +57,13 @@ interface Particle {
   size: number;
   waveSin: number;
   waveCos: number;
+  rippleArrival: number;
 }
 
-// Build the terrain and each dot's wave coefficients only when the canvas resizes.
+export const RIPPLE_DURATION = 1.8; // seconds of visible animation
+const RIPPLE_SETTLE = 0.42;
+
+// Build the terrain and each dot's wave timing only when the canvas resizes.
 export function createTerrainRenderer(
   canvas: HTMLCanvasElement,
   options: TerrainOptions,
@@ -75,6 +79,15 @@ export function createTerrainRenderer(
     (): Particle[] => [],
   );
   ctx.scale(scale, scale);
+
+  // Both layers share a ripple origin on the valley floor. Foreshorten the ring in Y.
+  const originX = 0.51;
+  const originY = 0.55;
+  const rippleHeight = height * 1.7;
+  const secondsPerPixel =
+    (RIPPLE_DURATION - RIPPLE_SETTLE) /
+    Math.hypot(width * originX, rippleHeight * originY);
+  const crestHeight = distant ? 2 : 4;
 
   let seed = distant ? 173 : 509;
   function random() {
@@ -137,11 +150,15 @@ export function createTerrainRenderer(
         size,
         waveSin: amplitude * Math.sin(phase),
         waveCos: amplitude * Math.cos(phase),
+        rippleArrival:
+          secondsPerPixel *
+          Math.hypot((x - originX) * width, (y - originY) * rippleHeight),
       });
     }
   }
 
   return function draw(seconds: number) {
+    const revealing = seconds < RIPPLE_DURATION;
     const angle = seconds * (distant ? 0.5 : 0.75);
     const sin = Math.sin(angle);
     const cos = Math.cos(angle);
@@ -153,10 +170,24 @@ export function createTerrainRenderer(
       ctx.globalAlpha = ((i % opacityLevels) + 0.5) / opacityLevels;
       for (let j = 0; j < dots.length; j++) {
         const dot = dots[j];
+        let x = dot.x;
+        let y = dot.y;
+        let size = dot.size;
+        if (revealing) {
+          const t = (seconds - dot.rippleArrival) / RIPPLE_SETTLE;
+          if (t <= 0) continue;
+          if (t < 1) {
+            // Grow around the dot's center and lift it briefly as the crest passes.
+            size *= t * t * (3 - 2 * t);
+            const inset = (dot.size - size) / 2;
+            x += inset;
+            y += inset - crestHeight * 4 * t * (1 - t);
+          }
+        }
         // Expand sin(time + phase) so the frame only needs two trig calls per layer.
         const rise = dot.waveSin * cos + dot.waveCos * sin;
         const sway = dot.waveCos * cos - dot.waveSin * sin;
-        ctx.fillRect(dot.x + 0.23 * sway, dot.y + rise, dot.size, dot.size);
+        ctx.fillRect(x + 0.23 * sway, y + rise, size, size);
       }
     }
   };

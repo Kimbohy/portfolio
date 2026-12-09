@@ -2,6 +2,9 @@ import { BookOpen } from "lucide-react";
 import Messaging from "./Contact/Messaging";
 import Image from "next/image";
 
+const linkClassName =
+  "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 transition-opacity hover:opacity-80";
+
 function Contact({
   sectionId = "contact",
 }: {
@@ -9,7 +12,7 @@ function Contact({
   sectionId?: string;
 }) {
   return (
-    <div id={sectionId} className="pt-20 bg-background">
+    <div id={sectionId} className="min-h-screen bg-background pt-20 pb-8">
       <h2
         data-reveal="heading"
         className="p-3 md:p-5 text-4xl md:text-6xl text-secondary bg-background"
@@ -17,45 +20,38 @@ function Contact({
         Contact
       </h2>
 
-      <div className="flex flex-col min-h-screen bg-background pb-8">
-        <Messaging />
-
+      <Messaging>
         <div
           data-reveal
-          className="flex flex-col md:flex-row justify-end gap-7 p-2 md:p-5 mt-auto"
+          className="flex flex-wrap items-center justify-end text-lg whitespace-nowrap md:gap-x-4 lg:gap-x-7 lg:text-2xl"
         >
           <a
             href="https://github.com/Kimbohy"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 md:gap-2 hover:opacity-80 transition-opacity"
+            className={linkClassName}
           >
             <Image
               src="/images/icons/github_b.svg"
               alt="GitHub"
-              className="mt-1"
-              width={16}
-              height={16}
-              sizes="16px"
+              width={28}
+              height={28}
             />
-            <span className="text-secondary text-sm md:text-base">
-              /Kimbohy
-            </span>
+            <span className="sr-only md:not-sr-only">/Kimbohy</span>
           </a>
           <a
             href="https://linkedin.com/in/lovatiana-rabarijaona"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 md:gap-2 hover:opacity-80 transition-opacity"
+            className={linkClassName}
           >
             <Image
               src="/images/icons/linkedin.svg"
               alt="LinkedIn"
-              width={16}
-              height={16}
-              sizes="16px"
+              width={28}
+              height={28}
             />
-            <span className="text-secondary text-sm md:text-base truncate">
+            <span className="sr-only md:not-sr-only">
               /in/lovatiana-rabarijaona
             </span>
           </a>
@@ -63,15 +59,13 @@ function Contact({
             href="/rickroll"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 md:gap-2 hover:opacity-80 transition-opacity"
+            className={linkClassName}
           >
-            <BookOpen size={16} className="text-secondary" />
-            <span className="text-secondary text-sm md:text-base">
-              /rickroll
-            </span>
+            <BookOpen size={28} />
+            <span className="sr-only md:not-sr-only">/rickroll</span>
           </a>
         </div>
-      </div>
+      </Messaging>
     </div>
   );
 }

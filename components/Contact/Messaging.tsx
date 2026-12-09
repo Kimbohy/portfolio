@@ -1,10 +1,10 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent, type ReactNode } from "react";
 
 type Status = "idle" | "loading" | "success" | "error";
 
-function Messaging() {
+function Messaging({ children }: { children: ReactNode }) {
   const id = useId();
   const [formData, setFormData] = useState({
     name: "",
@@ -36,11 +36,11 @@ function Messaging() {
   };
 
   return (
-    <div className="w-full md:w-2/3 px-4 md:px-0">
-      <form
-        onSubmit={handleSubmit}
-        className="flex flex-col gap-5 md:gap-10 p-4 md:p-10 text-secondary"
-      >
+    <form
+      onSubmit={handleSubmit}
+      className="flex flex-col gap-5 py-4 text-secondary md:gap-10 md:py-10"
+    >
+      <div className="flex flex-col gap-5 px-8 md:w-2/3 md:gap-10 md:px-10">
         <div className="flex flex-col md:flex-row md:justify-between gap-4 md:gap-0">
           <div className="flex flex-col md:flex-row flex-nowrap">
             <label
@@ -126,40 +126,46 @@ function Messaging() {
             }
           />
         </div>
+      </div>
 
-        <div className="flex items-center gap-4">
-          <button
-            type="submit"
-            disabled={status === "loading"}
-            aria-busy={status === "loading"}
-            className={
-              "box-border w-24 md:w-32 p-2 text-2xl md:text-4xl transition-all duration-300 border-2 text-background bg-secondary rounded-xl  disabled:opacity-50" +
-              (status !== "loading"
-                ? " hover:border-secondary-dark hover:bg-background hover:text-secondary"
-                : " cursor-wait")
-            }
-          >
-            {status === "loading" ? (
-              <span className="flex justify-center gap-1" aria-label="Sending">
-                <span className="animate-bounce-dot">.</span>
-                <span className="animate-bounce-dot">.</span>
-                <span className="animate-bounce-dot">.</span>
-              </span>
-            ) : (
-              "Send"
-            )}
-          </button>
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 px-8 md:gap-x-4 md:px-10">
+        <button
+          type="submit"
+          disabled={status === "loading"}
+          aria-busy={status === "loading"}
+          className={
+            "box-border w-24 md:w-32 p-2 text-2xl md:text-4xl transition-all duration-300 border-2 text-background bg-secondary rounded-xl disabled:opacity-50" +
+            (status !== "loading"
+              ? " hover:border-secondary-dark hover:bg-background hover:text-secondary"
+              : " cursor-wait")
+          }
+        >
+          {status === "loading" ? (
+            <span className="flex justify-center gap-1" aria-label="Sending">
+              <span className="animate-bounce-dot">.</span>
+              <span className="animate-bounce-dot">.</span>
+              <span className="animate-bounce-dot">.</span>
+            </span>
+          ) : (
+            "Send"
+          )}
+        </button>
 
-          {/* Annonce le résultat aux lecteurs d'écran */}
-          <span role="status" aria-live="polite">
-            {status === "success" && "Thank you for your message!"}
-            {status === "error" && (
-              <span className="text-error">Failed to send</span>
-            )}
-          </span>
-        </div>
-      </form>
-    </div>
+        {children}
+
+        {/* Annonce le résultat aux lecteurs d'écran */}
+        <span
+          role="status"
+          aria-live="polite"
+          className="col-span-full mt-2 empty:mt-0"
+        >
+          {status === "success" && "Thank you for your message!"}
+          {status === "error" && (
+            <span className="text-error">Failed to send</span>
+          )}
+        </span>
+      </div>
+    </form>
   );
 }
 
