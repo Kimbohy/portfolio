@@ -62,14 +62,14 @@
   --color-primary-dark: #115e59;
   --color-secondary: #ecfdf5;
   --color-secondary-light: #ffffff;
-  --color-secondary-dark: #bbf7d0;
+  --color-secondary-dark: var(--color-ml-secondary-dark);
   --color-accent: #22c55e;
   --color-accent-dark: #16a34a;
-  --color-background: #031412;
+  --color-background: var(--color-ml-background);
   --color-background-light: #0b2c27;
   --color-foreground: #ecfdf5;
   --color-foreground-muted: #86efac;
-  --color-border: #14532d;
+  --color-border: var(--color-ml-border);
   --color-card: #0f2f2a;
   --color-card-hover: #16413a;
   --color-gradient-start: #0f766e;
