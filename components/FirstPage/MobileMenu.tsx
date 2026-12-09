@@ -81,7 +81,7 @@ function MobileMenu({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.3 }}
-            className="sm:hidden fixed top-[66.4px] left-0 right-0 bg-background/95 backdrop-blur-lg"
+            className="sm:hidden absolute top-full inset-x-0 bg-transparent backdrop-blur-lg backdrop-brightness-40"
           >
             <div className="flex flex-col items-center gap-8 py-8">
               <ModeToggle />

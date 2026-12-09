@@ -41,11 +41,13 @@ function Header() {
         aria-hidden="true"
         className="pointer-events-none absolute top-0 left-0 w-px h-2.5"
       />
-      <header
-        className={`z-50 to-the-top fixed top-0 left-0 right-0 transition-colors duration-300 ${
-          isScrolled ? "bg-background/90 backdrop-blur-sm" : "bg-transparent"
-        } ${isMenuOpen ? "bg-background" : ""}`}
-      >
+      <header className="z-50 to-the-top fixed top-0 inset-x-0 bg-transparent">
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 -z-10 backdrop-blur-md backdrop-brightness-40 transition-opacity duration-300 ease-in-out motion-reduce:transition-none ${
+            isScrolled || isMenuOpen ? "opacity-100" : "opacity-0"
+          }`}
+        />
         <div className="flex justify-between items-center w-full p-2 md:pr-8 md:pl-6">
           <div className="flex items-center">
             <Glitch href={mode === "ml" ? "#top-ml" : "#top"} />
