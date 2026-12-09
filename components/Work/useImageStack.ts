@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import type { ProjectImage } from "@/const/works";
+
 const EXCHANGE_DELAY = 150;
 
 /**
@@ -7,8 +9,8 @@ const EXCHANGE_DELAY = 150;
  *  - `bringToFront(i)` : met l'image cliquée en première position
  *  - `rotate()`        : envoie la première image à la fin (swipe)
  */
-export function useImageStack(initialImages: string[]) {
-  const [images, setImages] = useState<string[]>(initialImages);
+export function useImageStack(initialImages: ProjectImage[]) {
+  const [images, setImages] = useState(initialImages);
   const [isExchanging, setIsExchanging] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -18,13 +20,16 @@ export function useImageStack(initialImages: string[]) {
     };
   }, []);
 
-  const reorder = useCallback((reorderFn: (list: string[]) => string[]) => {
-    setIsExchanging(true);
-    timeoutRef.current = setTimeout(() => {
-      setImages(reorderFn);
-      setIsExchanging(false);
-    }, EXCHANGE_DELAY);
-  }, []);
+  const reorder = useCallback(
+    (reorderFn: (list: ProjectImage[]) => ProjectImage[]) => {
+      setIsExchanging(true);
+      timeoutRef.current = setTimeout(() => {
+        setImages(reorderFn);
+        setIsExchanging(false);
+      }, EXCHANGE_DELAY);
+    },
+    [],
+  );
 
   const bringToFront = useCallback(
     (index: number) =>

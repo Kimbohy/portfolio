@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
+import { absoluteUrl } from "@/utils/seo";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/api/"] },
-    sitemap: "https://lova.is-a.dev/sitemap.xml",
+    rules: { userAgent: "*", disallow: ["/api/"] },
+    sitemap: absoluteUrl("/sitemap.xml"),
   };
 }

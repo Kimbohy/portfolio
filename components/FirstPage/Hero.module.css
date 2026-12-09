@@ -37,6 +37,7 @@
 
 .welcome {
   display: flex;
+  justify-content: center;
   align-items: center;
   gap: 0.85rem;
   color: var(--hero-accent);
@@ -56,6 +57,7 @@
 }
 
 .title {
+  display: block;
   margin-block: 1.15rem 1.25rem;
   font-size: clamp(2.75rem, 8.6vw, 8.5rem);
   font-weight: 550;

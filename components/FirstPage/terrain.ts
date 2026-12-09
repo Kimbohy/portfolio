@@ -157,37 +157,49 @@ export function createTerrainRenderer(
     }
   }
 
+  // Changing a canvas fill style can involve reparsing its CSS color. Group the
+  // nonempty shades once so each color is set just once per layer and frame.
+  const inks = colors
+    .map((color, index) => ({
+      color,
+      shades: batches
+        .slice(index * opacityLevels, (index + 1) * opacityLevels)
+        .map((dots, level) => ({ dots, alpha: (level + 0.5) / opacityLevels }))
+        .filter(({ dots }) => dots.length > 0),
+    }))
+    .filter(({ shades }) => shades.length > 0);
+
   return function draw(seconds: number) {
     const revealing = seconds < RIPPLE_DURATION;
     const angle = seconds * (distant ? 0.5 : 0.75);
     const sin = Math.sin(angle);
     const cos = Math.cos(angle);
     ctx.clearRect(0, 0, width, canvas.height / scale);
-    for (let i = 0; i < batches.length; i++) {
-      const dots = batches[i];
-      if (!dots.length) continue;
-      ctx.fillStyle = colors[Math.floor(i / opacityLevels)];
-      ctx.globalAlpha = ((i % opacityLevels) + 0.5) / opacityLevels;
-      for (let j = 0; j < dots.length; j++) {
-        const dot = dots[j];
-        let x = dot.x;
-        let y = dot.y;
-        let size = dot.size;
-        if (revealing) {
-          const t = (seconds - dot.rippleArrival) / RIPPLE_SETTLE;
-          if (t <= 0) continue;
-          if (t < 1) {
-            // Grow around the dot's center and lift it briefly as the crest passes.
-            size *= t * t * (3 - 2 * t);
-            const inset = (dot.size - size) / 2;
-            x += inset;
-            y += inset - crestHeight * 4 * t * (1 - t);
+    for (const ink of inks) {
+      ctx.fillStyle = ink.color;
+      for (const { dots, alpha } of ink.shades) {
+        ctx.globalAlpha = alpha;
+        for (let j = 0; j < dots.length; j++) {
+          const dot = dots[j];
+          let x = dot.x;
+          let y = dot.y;
+          let size = dot.size;
+          if (revealing) {
+            const t = (seconds - dot.rippleArrival) / RIPPLE_SETTLE;
+            if (t <= 0) continue;
+            if (t < 1) {
+              // Grow around the dot's center and lift it briefly as the crest passes.
+              size *= t * t * (3 - 2 * t);
+              const inset = (dot.size - size) / 2;
+              x += inset;
+              y += inset - crestHeight * 4 * t * (1 - t);
+            }
           }
+          // Expand sin(time + phase) so the frame only needs two trig calls per layer.
+          const rise = dot.waveSin * cos + dot.waveCos * sin;
+          const sway = dot.waveCos * cos - dot.waveSin * sin;
+          ctx.fillRect(x + 0.23 * sway, y + rise, size, size);
         }
-        // Expand sin(time + phase) so the frame only needs two trig calls per layer.
-        const rise = dot.waveSin * cos + dot.waveCos * sin;
-        const sway = dot.waveCos * cos - dot.waveSin * sin;
-        ctx.fillRect(x + 0.23 * sway, y + rise, size, size);
       }
     }
   };

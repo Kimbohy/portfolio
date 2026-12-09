@@ -23,8 +23,6 @@ export default function ModeToggle() {
     <motion.button
       onClick={toggle}
       variants={containerVariants}
-      initial="hidden"
-      animate="visible"
       transition={{ type: "spring", stiffness: 40, delay: 0.35 }}
       className={`${styles.toggle} ${mode === "ml" ? styles.mlActive : ""}`}
       aria-label={`Switch to ${mode === "dev" ? "ML" : "DEV"} mode`}

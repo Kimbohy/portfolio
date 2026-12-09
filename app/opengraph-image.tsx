@@ -1,6 +1,8 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Finoana Lovtiana Rabarijaona — Portfolio";
+import { fullName, profileImageAlt, siteUrl } from "@/const/profile";
+
+export const alt = profileImageAlt;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -22,13 +24,13 @@ export default function OpenGraphImage() {
         PORTFOLIO
       </div>
       <div style={{ fontSize: 76, fontWeight: 700, marginTop: 24 }}>
-        Finoana Lovtiana Rabarijaona
+        {fullName}
       </div>
       <div style={{ fontSize: 36, color: "#8b5cf6", marginTop: 24 }}>
-        Software Engineer · AI Enthusiast
+        Full Stack Developer · AI Engineer
       </div>
       <div style={{ fontSize: 26, color: "#94a3b8", marginTop: 48 }}>
-        lova.is-a.dev
+        {`Madagascar · ${new URL(siteUrl).host}`}
       </div>
     </div>,
     size,

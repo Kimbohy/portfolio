@@ -46,7 +46,7 @@ function Tech({ mode = "dev" }: { mode?: "dev" | "ml" }) {
   const techs = mode === "ml" ? mlTechs : devTechs;
 
   return (
-    <div
+    <section
       data-reveal
       className="pt-2 md:pt-10 bg-background [--reveal-travel:4px]"
     >
@@ -57,7 +57,7 @@ function Tech({ mode = "dev" }: { mode?: "dev" | "ml" }) {
         speed="slow"
         className="mx-auto flex gap-2"
       />
-    </div>
+    </section>
   );
 }
 

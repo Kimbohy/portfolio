@@ -1,31 +1,34 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import { motion, MotionConfig } from "motion/react";
 import NavBut from "./NavBut";
 import Glitch from "./glitchSvg/Glitch";
 import MobileMenu from "./MobileMenu";
 import ModeToggle from "@/components/FirstPage/ModeToggle";
 import { useMode } from "@/context/PortfolioMode";
+import { portfolioHref, sectionHash } from "@/utils/portfolioLinks";
 
-function Header() {
+// Shared by header mounts during client navigation, reset on a new document.
+let hasMountedHeader = false;
+
+function Header({ onProjects = false }: { onProjects?: boolean }) {
+  const [playIntro] = useState(() => !onProjects || !hasMountedHeader);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { mode } = useMode();
   const topMarker = useRef<HTMLSpanElement>(null);
 
-  const links =
-    mode === "ml"
-      ? {
-          about: "#about-ml",
-          work: "#work-ml",
-          contact: "#contact-ml",
-        }
-      : {
-          about: "#about",
-          work: "#work",
-          contact: "#contact",
-        };
+  const home = onProjects ? portfolioHref("/", mode) : "";
+  const links = {
+    about: home + sectionHash("about", mode),
+    work: onProjects
+      ? portfolioHref("/projects", mode)
+      : sectionHash("work", mode),
+    contact: home + sectionHash("contact", mode),
+  };
 
   useEffect(() => {
+    hasMountedHeader = true;
     if (!topMarker.current) return;
     const observer = new IntersectionObserver(([entry]) => {
       setIsScrolled(!entry.isIntersecting);
@@ -35,7 +38,7 @@ function Header() {
   }, []);
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <span
         ref={topMarker}
         aria-hidden="true"
@@ -50,16 +53,24 @@ function Header() {
         />
         <div className="flex justify-between items-center w-full p-2 md:pr-8 md:pl-6">
           <div className="flex items-center">
-            <Glitch href={mode === "ml" ? "#top-ml" : "#top"} />
+            <Glitch
+              href={onProjects ? home : sectionHash("top", mode)}
+              label={onProjects ? "Portfolio home" : "Back to the top"}
+            />
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden sm:flex justify-end gap-6 lg:gap-10 h-12 items-center">
+          <motion.nav
+            aria-label="Main navigation"
+            initial={playIntro ? "hidden" : false}
+            animate="visible"
+            className="hidden sm:flex justify-end gap-6 lg:gap-10 h-12 items-center"
+          >
             <NavBut text="About" to={links.about} D_lay={0.1} />
             <NavBut text="Work" to={links.work} D_lay={0.3} />
             <NavBut text="Contact" to={links.contact} D_lay={0.2} />
             <ModeToggle />
-          </nav>
+          </motion.nav>
 
           {/* Mobile Menu */}
           <MobileMenu
@@ -69,7 +80,7 @@ function Header() {
           />
         </div>
       </header>
-    </>
+    </MotionConfig>
   );
 }
 

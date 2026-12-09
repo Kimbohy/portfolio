@@ -6,6 +6,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -16,9 +17,23 @@ import { parseAsStringLiteral, useQueryState } from "nuqs";
 export const MODES = ["dev", "ml"] as const;
 export type Mode = (typeof MODES)[number];
 
-const modeParser = parseAsStringLiteral(MODES)
-  .withDefault("dev")
-  .withOptions({ history: "replace", shallow: true, clearOnDefault: true });
+const sectionIds = new Set(["top", "about", "work", "contact"]);
+
+export function modeForSectionHash(hash: string): Mode | null {
+  const id = hash.slice(1);
+  const ml = id.endsWith("-ml");
+  return sectionIds.has(ml ? id.slice(0, -3) : id) ? (ml ? "ml" : "dev") : null;
+}
+
+const modeParser = parseAsStringLiteral(MODES).withOptions({
+  history: "replace",
+  shallow: true,
+  clearOnDefault: true,
+});
+const modeParsers = {
+  dev: modeParser.withDefault("dev"),
+  ml: modeParser.withDefault("ml"),
+};
 
 type UrlSetter = (mode: Mode) => unknown;
 
@@ -38,13 +53,15 @@ const ModeContext = createContext<ModeContextType | null>(null);
  * force Next.js à rendre TOUTE la page côté client (bailout CSR).
  */
 function ModeUrlSync({
+  defaultMode,
   onUrlModeChange,
   registerUrlSetter,
 }: {
+  defaultMode: Mode;
   onUrlModeChange: (mode: Mode) => void;
   registerUrlSetter: (setter: UrlSetter | null) => void;
 }) {
-  const [urlMode, setUrlMode] = useQueryState("mode", modeParser);
+  const [urlMode, setUrlMode] = useQueryState("mode", modeParsers[defaultMode]);
 
   useEffect(() => {
     registerUrlSetter(setUrlMode);
@@ -52,16 +69,23 @@ function ModeUrlSync({
   }, [registerUrlSetter, setUrlMode]);
 
   // URL -> état (arrivée sur ?mode=ml, retour arrière, etc.)
-  useEffect(() => {
-    onUrlModeChange(urlMode);
-  }, [urlMode, onUrlModeChange]);
+  useLayoutEffect(() => {
+    const target = modeForSectionHash(window.location.hash) ?? urlMode;
+    onUrlModeChange(target);
+    if (target !== urlMode) void setUrlMode(target);
+  }, [urlMode, onUrlModeChange, setUrlMode]);
 
   return null;
 }
 
-export function PortfolioProvider({ children }: { children: ReactNode }) {
-  // Le rendu serveur démarre toujours en "dev" ; l'URL est appliquée après hydratation.
-  const [mode, setModeState] = useState<Mode>("dev");
+export function PortfolioProvider({
+  children,
+  defaultMode = "dev",
+}: {
+  children: ReactNode;
+  defaultMode?: Mode;
+}) {
+  const [mode, setModeState] = useState<Mode>(defaultMode);
   const urlSetterRef = useRef<UrlSetter | null>(null);
 
   const registerUrlSetter = useCallback((setter: UrlSetter | null) => {
@@ -95,6 +119,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
       {children}
       <Suspense fallback={null}>
         <ModeUrlSync
+          defaultMode={defaultMode}
           onUrlModeChange={setModeState}
           registerUrlSetter={registerUrlSetter}
         />

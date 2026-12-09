@@ -3,29 +3,97 @@ export interface WorkTech {
   isMain?: boolean;
 }
 
+export interface ProjectImage {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
 export interface ProjectData {
+  slug: string;
   title: string;
+  headline: string;
   description: string;
-  longDescription: string; // Added this field
-  imagePaths: string[];
+  problem: string;
+  longDescription: string;
+  images: ProjectImage[];
+  additionalImages?: ProjectImage[];
+  coverAlt?: string;
+  related: string[];
   platform?: "web" | "mobile";
   tech: WorkTech[];
   github?: string | string[];
   website?: string;
-  key?: number;
 }
+
+const lumos: ProjectData = {
+  slug: "lumos",
+  title: "Lumos",
+  headline: "Lumos voice-controlled smart home",
+  description:
+    "Control smart-home devices by voice with Lumos. Compare a cloud language-model API with a local workflow using Whisper and n8n.",
+  problem:
+    "A smart-home controller needs to turn a spoken request into an action on a physical device.",
+  longDescription:
+    "Lumos explores two ways to interpret voice commands. One version uses an external language-model API. The local version combines Whisper, a locally running model and n8n workflows to control the devices.",
+  related: ["local-rag-agent", "phase-android-schedule"],
+  images: [
+    {
+      src: "/images/illustration/lumos.png",
+      alt: "Diagram of voice input and connected devices in the Lumos smart home",
+      width: 1698,
+      height: 926,
+    },
+  ],
+  tech: [
+    { name: "n8n", isMain: true },
+    { name: "python" },
+    { name: "gemini" },
+    { name: "flutter" },
+    { name: "arduino" },
+    { name: "dart" },
+  ],
+  github: "https://github.com/Kimbohy/lumos",
+};
 
 export const projects: ProjectData[] = [
   {
+    slug: "cards-tor",
     title: "Cards-tor",
-    description: "Card market place",
+    headline: "Cards-tor playing card marketplace",
+    description:
+      "Browse playing-card decks in a Next.js marketplace with an Elysia API, PostgreSQL listings and an administration dashboard.",
+    problem:
+      "Collectors need to browse available decks, while the people maintaining the catalogue need a way to manage the same listings.",
     longDescription:
-      "A modern deck marketplace built with Next.js and Elysia. It features user authentication, product listings, back office management, and a beautiful dark mode. The platform use Elysia directly from the api routes in Next.js, showcasing seamless integration between frontend and backend.",
-    imagePaths: [
-      "/images/cards-tor/cards_tor1.png",
-      "/images/cards-tor/cards_tor2.png",
-      "/images/cards-tor/cards_tor3.png",
-      "/images/cards-tor/cards_tor4.png",
+      "The storefront supports light and dark modes and user authentication. Elysia handles requests inside Next.js API routes, with Prisma and PostgreSQL behind the listings and back office.",
+    related: ["ta-lenta", "video-game-sales-analytics"],
+    images: [
+      {
+        src: "/images/cards-tor/cards_tor1.png",
+        alt: "Cards-tor storefront with an ace of spades in light mode",
+        width: 1917,
+        height: 996,
+      },
+      {
+        src: "/images/cards-tor/cards_tor2.png",
+        alt: "Cards-tor storefront in dark mode",
+        width: 1917,
+        height: 996,
+      },
+      {
+        src: "/images/cards-tor/cards_tor3.png",
+        alt: "Playing-card deck listings with prices and product details",
+        width: 1917,
+        height: 996,
+      },
+      {
+        src: "/images/cards-tor/cards_tor4.png",
+        alt: "Cards-tor administration dashboard showing store activity",
+        width: 1917,
+        height: 996,
+      },
     ],
     tech: [
       { name: "nextjs", isMain: true },
@@ -46,15 +114,41 @@ export const projects: ProjectData[] = [
     website: "https://cards-tor.vercel.app",
   },
   {
+    slug: "video-game-sales-analytics",
     title: "Video Games Sales Analytics",
-    description: "Web application for analyzing video game sales data",
+    headline: "Video game sales analytics dashboard",
+    description:
+      "Explore video game sales by region, genre and platform in a React and .NET dashboard built from a Kaggle dataset.",
+    problem:
+      "A table of game sales makes it hard to compare markets or follow changes across platforms.",
     longDescription:
-      "Video Games Sales Analytics is a web application built with React and .NET that leverages a Kaggle dataset containing video game sales statistics. The platform allows users to visualize data through interactive charts, perform searches, and explore trends in the video game market across regions, platforms, and genres. Key features include dynamic filtering, graphical insights, and data-driven exploration tools for better understanding of the gaming industry.",
-    imagePaths: [
-      "/images/vgsales/vgsales1.png",
-      "/images/vgsales/vgsales2.png",
-      "/images/vgsales/vgsales3.png",
-      "/images/vgsales/vgsales4.png",
+      "Players and analysts can search the catalogue, filter the dataset and compare trends through interactive Chart.js charts. The React interface connects to a .NET backend backed by MySQL.",
+    related: ["financial-health-prediction", "cards-tor"],
+    images: [
+      {
+        src: "/images/vgsales/vgsales1.png",
+        alt: "Regional video game sales dashboard with bar and pie charts",
+        width: 1905,
+        height: 951,
+      },
+      {
+        src: "/images/vgsales/vgsales2.png",
+        alt: "Game details displayed over the sales catalogue",
+        width: 1905,
+        height: 951,
+      },
+      {
+        src: "/images/vgsales/vgsales3.png",
+        alt: "Search results for games in the sales catalogue",
+        width: 1905,
+        height: 951,
+      },
+      {
+        src: "/images/vgsales/vgsales4.png",
+        alt: "Video game sales trends plotted over time",
+        width: 1905,
+        height: 951,
+      },
     ],
     tech: [
       { name: "react", isMain: true },
@@ -69,20 +163,67 @@ export const projects: ProjectData[] = [
     github: "https://github.com/Kimbohy/video_game_sales_analytics_platform",
   },
   {
+    slug: "phase-android-schedule",
+    coverAlt:
+      "Phase on Android showing the home-screen widget, daily time blocks and weekly schedule",
     title: "Phase",
+    headline: "Phase Android schedule widget",
     description:
-      "Android app that shows where you are in your day, right on your home screen",
+      "Turn a daily schedule into an Android home-screen widget with Flutter, timed blocks, weekly alarms and Pomodoro focus cycles.",
+    problem:
+      "A timetable is more useful during the day when the current block and the time remaining are visible on the home screen.",
     longDescription:
-      "Phase is an Android app built with Flutter that turns a daily schedule of time blocks into a home screen widget. The widget shows the current phase, a progress gauge, a countdown and the next block, and follows the system's dynamic colors. Key features include schedule import from a simple text format that an LLM can generate, weekly alarms per block, and Pomodoro-style focus cycles.",
-    imagePaths: [
-      "/images/phase/phase1.png",
-      "/images/phase/phase2.png",
-      "/images/phase/phase3.png",
-      "/images/phase/phase4.png",
-      "/images/phase/phase5.png",
-      "/images/phase/phase6.png",
-      "/images/phase/phase7.png",
-      "/images/phase/phase8.png",
+      "Phase turns a weekly schedule into time blocks and shows the current phase, countdown and upcoming block in an Android widget. Users can import a schedule as text, set weekly alarms and run Pomodoro focus cycles.",
+    related: ["doquest", "lumos"],
+    images: [
+      {
+        src: "/images/phase/phase1.png",
+        alt: "Phase Android launch screen",
+        width: 1008,
+        height: 2244,
+      },
+      {
+        src: "/images/phase/phase2.png",
+        alt: "Phase schedule widget on an Android home screen",
+        width: 1008,
+        height: 2244,
+      },
+      {
+        src: "/images/phase/phase3.png",
+        alt: "Daily time blocks in the Phase schedule",
+        width: 1008,
+        height: 2244,
+      },
+      {
+        src: "/images/phase/phase4.png",
+        alt: "Weekly schedule in Phase",
+        width: 1008,
+        height: 2244,
+      },
+      {
+        src: "/images/phase/phase5.png",
+        alt: "Phase preferences and switches",
+        width: 1008,
+        height: 2244,
+      },
+      {
+        src: "/images/phase/phase6.png",
+        alt: "Importing a schedule from text in Phase",
+        width: 1008,
+        height: 2244,
+      },
+      {
+        src: "/images/phase/phase7.png",
+        alt: "Android settings for the Phase app",
+        width: 1008,
+        height: 2244,
+      },
+      {
+        src: "/images/phase/phase8.png",
+        alt: "Android settings dialog for Phase",
+        width: 1008,
+        height: 2244,
+      },
     ],
     platform: "mobile",
     tech: [
@@ -95,15 +236,41 @@ export const projects: ProjectData[] = [
     github: "https://github.com/Kimbohy/phase",
   },
   {
+    slug: "ta-lenta",
     title: "Ta Lenta",
-    description: "Collaborative platform for learning and innovation",
+    headline: "Ta Lenta collaborative learning platform",
+    description:
+      "Share projects, follow learning communities and discover new interests on Ta Lenta, a collaborative learning platform built with Next.js.",
+    problem:
+      "Learners need a shared space to publish work and find other people exploring the same subjects.",
     longDescription:
-      "Ta Lenta is a collaborative platform designed to foster learning, innovation, and community engagement across various domains. It provides a space for users to share projects, learn new skills, and connect with like-minded individuals. Key capabilities include user authentication, domain creation, project sharing, collaborative interactions, notifications system, and profile management.",
-    imagePaths: [
-      "/images/talenta/talenta1.png",
-      "/images/talenta/talenta2.png",
-      "/images/talenta/talenta3.png",
-      "/images/talenta/talenta4.png",
+      "Members can create topic areas, share projects, interact with posts and manage a profile. Authentication and notifications support participation across the platform.",
+    related: ["whatapp-messaging", "cards-tor"],
+    images: [
+      {
+        src: "/images/talenta/talenta1.png",
+        alt: "Ta Lenta landing page introducing the creative community",
+        width: 1916,
+        height: 892,
+      },
+      {
+        src: "/images/talenta/talenta2.png",
+        alt: "Sign-in form for the Ta Lenta platform",
+        width: 1916,
+        height: 892,
+      },
+      {
+        src: "/images/talenta/talenta3.png",
+        alt: "Ta Lenta community feed with projects and discussions",
+        width: 1916,
+        height: 892,
+      },
+      {
+        src: "/images/talenta/talenta4.png",
+        alt: "Form for proposing a new learning topic on Ta Lenta",
+        width: 1916,
+        height: 892,
+      },
     ],
     tech: [
       { name: "nextjs", isMain: true },
@@ -118,15 +285,55 @@ export const projects: ProjectData[] = [
     website: "https://devzilla-97iv.vercel.app",
   },
   {
+    slug: "rahona-cloud-gaming",
     title: "Rahona",
-    description: "Cloud gaming platform",
+    headline: "Rahona cloud gaming platform",
+    description:
+      "Stream emulated games from a shared library with Rahona, a cloud gaming project built with React, NestJS, Libretro and WebRTC.",
+    problem:
+      "Emulation can require hardware that players do not have on their own devices.",
     longDescription:
-      "Rahona is a cloud gaming platform that allows users to stream and play video games directly from the cloud. The platform uses Libretro for game emulation, enabling users to access a wide range of games without the need for high-end hardware. Key features include user authentication, game library management, real-time playing,command mapping, and game state saving.",
-    imagePaths: [
-      "/images/rahona/rahona1.png",
-      "/images/rahona/rahona2.png",
-      "/images/rahona/rahona3.png",
-      "/images/rahona/rahona4.png",
+      "Rahona runs games with Libretro and streams play from the cloud. Players can sign in, choose a game, map controls and save their progress. The client and server are published in separate repositories.",
+    related: ["whatapp-messaging", "video-game-sales-analytics"],
+    images: [
+      {
+        src: "/images/rahona/rahona1.png",
+        alt: "Rahona game library and selection screen",
+        width: 1913,
+        height: 957,
+      },
+      {
+        src: "/images/rahona/rahona2.png",
+        alt: "Play-session options over the Rahona game library",
+        width: 1913,
+        height: 957,
+      },
+      {
+        src: "/images/rahona/rahona3.png",
+        alt: "Kirby game streaming in the Rahona player",
+        width: 1913,
+        height: 957,
+      },
+      {
+        src: "/images/rahona/rahona4.png",
+        alt: "Spider-Man game running in the Rahona player",
+        width: 1913,
+        height: 957,
+      },
+    ],
+    additionalImages: [
+      {
+        src: "/images/rahona/rahona5.png",
+        alt: "Rahona control settings with keyboard mappings for the gamepad",
+        width: 1913,
+        height: 957,
+      },
+      {
+        src: "/images/rahona/rahona6.png",
+        alt: "Rahona player registration screen",
+        width: 1913,
+        height: 957,
+      },
     ],
     tech: [
       { name: "react", isMain: true },
@@ -146,15 +353,41 @@ export const projects: ProjectData[] = [
     ],
   },
   {
+    slug: "whatapp-messaging",
     title: "Whatapp",
-    description: "Real-time messaging application",
+    headline: "Whatapp real-time messaging",
+    description:
+      "Exchange live chat messages in Whatapp, built with React, NestJS, Socket.IO, MongoDB and Redis.",
+    problem:
+      "A chat application needs to deliver new messages while keeping previous conversations available.",
     longDescription:
-      "Whatapp is a real-time messaging platform inspired by WhatsApp, built with React and NestJS. It integrates MongoDB for data storage and Redis for caching, while leveraging Socket.io for real-time communication. The application provides user authentication, chat creation, message exchange, and live updates, offering a practical learning experience in scalable backend architecture and modern frontend development.",
-    imagePaths: [
-      "/images/whatapp/whatapp1.png",
-      "/images/whatapp/whatapp2.png",
-      "/images/whatapp/whatapp3.png",
-      "/images/whatapp/whatapp4.png",
+      "Whatapp supports authentication, chat creation and live message updates through Socket.IO. MongoDB stores application data and Redis provides caching for the NestJS backend.",
+    related: ["rahona-cloud-gaming", "ta-lenta"],
+    images: [
+      {
+        src: "/images/whatapp/whatapp1.png",
+        alt: "Whatapp conversation list before a chat is selected",
+        width: 1905,
+        height: 951,
+      },
+      {
+        src: "/images/whatapp/whatapp2.png",
+        alt: "Open conversation with messages in Whatapp",
+        width: 1905,
+        height: 951,
+      },
+      {
+        src: "/images/whatapp/whatapp3.png",
+        alt: "Whatapp sign-in form",
+        width: 1905,
+        height: 951,
+      },
+      {
+        src: "/images/whatapp/whatapp4.png",
+        alt: "Dialog for starting a new Whatapp chat",
+        width: 1905,
+        height: 951,
+      },
     ],
     tech: [
       { name: "react", isMain: true },
@@ -168,15 +401,49 @@ export const projects: ProjectData[] = [
     // website: "https://whatapp.vercel.app",
   },
   {
+    slug: "doquest",
     title: "DoQuest",
-    description: "A gamified todo app with a retro 8-bit RPG theme",
+    headline: "DoQuest RPG task manager",
+    description:
+      "Manage tasks as quests in a Flutter app with a pixel-art quest log, local storage and RPG-style experience and gold rewards.",
+    problem:
+      "Everyday tasks can be difficult to stay engaged with when progress is only a list of check marks.",
     longDescription:
-      "DoQuest is a gamified todo app where users complete tasks as RPG-style quests. Each quest rewards EXP and gold, allowing players to level up and track their progress. Built with Flutter and Riverpod using clean architecture, it features a pixel-art UI, smooth animations, and local data persistence.",
-    imagePaths: [
-      "/images/doquest/do-quest1.png",
-      "/images/doquest/do-quest2.png",
-      "/images/doquest/do-quest3.png",
-      "/images/doquest/do-quest4.png",
+      "In DoQuest, completing a task awards experience and gold and advances the player’s level. Flutter and Riverpod power the pixel-art interface, with local persistence for tasks and progress.",
+    related: ["phase-android-schedule", "rahona-cloud-gaming"],
+    images: [
+      {
+        src: "/images/doquest/do-quest1.png",
+        alt: "DoQuest pixel-art quest log and player level",
+        width: 906,
+        height: 700,
+      },
+      {
+        src: "/images/doquest/do-quest2.png",
+        alt: "New quest form with a description and difficulty selection",
+        width: 906,
+        height: 700,
+      },
+      {
+        src: "/images/doquest/do-quest3.png",
+        alt: "DoQuest level-up reward after completing a quest",
+        width: 906,
+        height: 700,
+      },
+      {
+        src: "/images/doquest/do-quest4.png",
+        alt: "Empty DoQuest quest log with an option to create a quest",
+        width: 906,
+        height: 700,
+      },
+    ],
+    additionalImages: [
+      {
+        src: "/images/doquest/do-quest5.png",
+        alt: "DoQuest quest editor showing the experience and gold rewards for each difficulty",
+        width: 906,
+        height: 700,
+      },
     ],
     tech: [
       { name: "flutter", isMain: true },
@@ -185,32 +452,29 @@ export const projects: ProjectData[] = [
     ],
     github: "https://github.com/Kimbohy/do_quest",
   },
-  {
-    title: "Lumos",
-    description: "AI-powered smart home automation system",
-    longDescription:
-      "Lumos is a smart home project using vocal commands to control devices. It has two versions: one integrated with external LLM API and another using totally local AI with n8n, whisper, and models running on a local machine. The system allows users to manage their smart home devices through natural language commands, providing a seamless and efficient home automation experience.",
-    imagePaths: ["/images/illustration/lumos.png"],
-    tech: [
-      { name: "n8n", isMain: true },
-      { name: "python" },
-      { name: "gemini" },
-      { name: "flutter" },
-      { name: "arduino" },
-      { name: "dart" },
-    ],
-    github: "https://github.com/Kimbohy/lumos",
-  },
+  lumos,
 ];
 
 export const mlProjects: ProjectData[] = [
   {
+    slug: "credit-scoring",
     title: "Credit Scoring",
+    headline: "Credit scoring for loan default risk",
     description:
-      "Predicting loan default probability from customer financial data across African markets",
+      "Estimate loan default risk from customer financial data across African markets with a Python and scikit-learn credit scoring pipeline.",
+    problem:
+      "Lenders need a way to interpret default probabilities for both existing customers and new applicants across different market conditions.",
     longDescription:
-      "Built a robust and generalisable machine learning pipeline to estimate the likelihood of loan default for both existing customers and new applicants. The challenge focused on highly diverse customer profiles and dynamic market conditions across Africa. Beyond prediction accuracy, the solution was designed to support production credit scoring by transforming model probabilities into practical risk bands and scalable score buckets for lending decisions.",
-    imagePaths: ["/images/illustration/credit_scoring.png"],
+      "The pipeline estimates default probability from customer financial data, then groups the probabilities into risk bands and score buckets. These outputs make the model’s estimates easier to interpret for lending decisions.",
+    related: ["financial-health-prediction", "cifar-image-classification"],
+    images: [
+      {
+        src: "/images/illustration/credit_scoring.png",
+        alt: "Credit scoring illustration connecting African markets, loan data and a risk score",
+        width: 1698,
+        height: 926,
+      },
+    ],
     tech: [
       { name: "python", isMain: true },
       { name: "scikit-learn" },
@@ -222,12 +486,24 @@ export const mlProjects: ProjectData[] = [
     github: "https://github.com/Kimbohy/credit-scoring",
   },
   {
+    slug: "cifar-image-classification",
     title: "CIFAR Image Classification (CNN)",
+    headline: "CIFAR image classification with a PyTorch CNN",
     description:
-      "Image classification on CIFAR using a custom CNN with PyTorch",
+      "Train a custom convolutional neural network in PyTorch to classify CIFAR images and evaluate its learning with accuracy and loss curves.",
+    problem:
+      "Small images offer limited visual detail. The task is to learn features that distinguish the classes and check how the classifier performs beyond training.",
     longDescription:
-      "Implemented a convolutional neural network in PyTorch to classify CIFAR images. The project includes data augmentation, model training with regularization, and evaluation with accuracy and loss curves. It showcases a clean training loop, checkpointing, and reproducible results for small-scale vision benchmarks.",
-    imagePaths: ["/images/illustration/cifar_cnn.png"],
+      "The training pipeline augments CIFAR images, applies regularization and saves model checkpoints. Accuracy and loss curves track how the custom CNN learns over training and evaluation.",
+    related: ["gpt-2-malagasy-fine-tuning", "frog-species-prediction"],
+    images: [
+      {
+        src: "/images/illustration/cifar_cnn.png",
+        alt: "CIFAR images passing through convolutional layers to predicted classes in PyTorch",
+        width: 1698,
+        height: 926,
+      },
+    ],
     tech: [
       { name: "python", isMain: true },
       { name: "pytorch" },
@@ -239,12 +515,24 @@ export const mlProjects: ProjectData[] = [
     // github: "https://github.com/Kimbohy/cifar-cnn-pytorch",
   },
   {
+    slug: "financial-health-prediction",
     title: "Financial Health Prediction (FHI)",
+    headline: "Financial health prediction for SMEs",
     description:
-      "Classifying SME financial health across Southern Africa using a composite index",
+      "Classify the financial health of small and medium-sized businesses in Southern Africa using Python, LightGBM and a composite index.",
+    problem:
+      "A single balance or debt figure gives an incomplete picture of how well a small business can withstand shocks.",
     longDescription:
-      "Built a predictive model for a Financial Health Index (FHI) that scores SMEs as Low, Medium, or High financial health. The pipeline focuses on four dimensions: savings and assets, debt and repayment ability, resilience to shocks, and access to credit. The output supports targeted interventions and credit strategy by transforming raw features into interpretable health tiers.",
-    imagePaths: ["/images/illustration/financial_health.png"],
+      "The Financial Health Index groups SMEs into low, medium and high tiers. The model considers savings and assets, debt and repayment, resilience to shocks, and access to credit.",
+    related: ["credit-scoring", "video-game-sales-analytics"],
+    images: [
+      {
+        src: "/images/illustration/financial_health.png",
+        alt: "Gauge and financial indicators illustrating the SME Financial Health Index",
+        width: 1698,
+        height: 926,
+      },
+    ],
     tech: [
       { name: "python", isMain: true },
       { name: "lightgbm" },
@@ -258,12 +546,24 @@ export const mlProjects: ProjectData[] = [
       "https://github.com/Kimbohy/dataorg-financial-health-prediction-challenge",
   },
   {
+    slug: "frog-species-prediction",
     title: "EY Biodiversity (Frog) Challenge",
+    headline: "Predicting frog species presence with TerraClimate",
     description:
-      "Predicting frog species presence from TerraClimate satellite variables",
+      "Model frog species presence using TerraClimate climate and water-balance variables from the Microsoft Planetary Computer.",
+    problem:
+      "Biodiversity monitoring needs a way to relate the presence of a species to environmental conditions across a landscape.",
     longDescription:
-      "Built a classification model to detect the presence of frog species using monthly climate and water balance variables from the TerraClimate dataset. The work leverages satellite-derived signals (via the Microsoft Planetary Computer) to map biodiversity patterns, providing an accessible, data-driven approach for ecological monitoring and conservation.",
-    imagePaths: ["/images/illustration/biodiversity_frog.png"],
+      "The classification pipeline uses monthly TerraClimate variables available through the Microsoft Planetary Computer. It connects climate and water-balance signals to frog species presence for ecological monitoring.",
+    related: ["cifar-image-classification", "financial-health-prediction"],
+    images: [
+      {
+        src: "/images/illustration/biodiversity_frog.png",
+        alt: "Diagram connecting TerraClimate satellite data with frog species presence",
+        width: 1698,
+        height: 926,
+      },
+    ],
     tech: [
       { name: "python", isMain: true },
       { name: "scikit-learn" },
@@ -276,12 +576,24 @@ export const mlProjects: ProjectData[] = [
   },
 
   {
+    slug: "gpt-2-malagasy-fine-tuning",
     title: "GPT-2 Malagasy Fine-Tuning",
+    headline: "Fine-tuning GPT-2 for Malagasy text",
     description:
-      "Fine-tuned GPT-2 for Malagasy language generation using Transformers",
+      "Adapt GPT-2 to Malagasy text with PyTorch and Transformers, from dataset preparation and tokenizer adaptation to language generation.",
+    problem:
+      "Generating coherent Malagasy text requires a model and vocabulary suited to the language.",
     longDescription:
-      "Fine-tuned a GPT-2 model on Malagasy text to improve local language fluency and generation quality. The work covers dataset preparation, tokenizer adaptation, and training with PyTorch + Transformers, with evaluation on coherence and lexical coverage for Malagasy.",
-    imagePaths: ["/images/illustration/gpt2_malagasy.png"],
+      "The project prepares a Malagasy text corpus, adapts the tokenizer and fine-tunes GPT-2 with PyTorch and Transformers. Evaluation examines the coherence and lexical coverage of the generated text.",
+    related: ["local-rag-agent", "cifar-image-classification"],
+    images: [
+      {
+        src: "/images/illustration/gpt2_malagasy.png",
+        alt: "Diagram of the Malagasy text dataset, GPT-2 fine-tuning pipeline and evaluation",
+        width: 1698,
+        height: 926,
+      },
+    ],
     tech: [
       { name: "python", isMain: true },
       { name: "pytorch" },
@@ -290,29 +602,26 @@ export const mlProjects: ProjectData[] = [
     ],
     // github: "https://github.com/Kimbohy/gpt2-malagasy",
   },
+  lumos,
   {
-    title: "Lumos",
-    description: "AI-powered smart home automation system",
-    longDescription:
-      "Lumos is a smart home project using vocal commands to control devices. It has two versions: one integrated with external LLM API and another using totally local AI with n8n, whisper, and models running on a local machine. The system allows users to manage their smart home devices through natural language commands, providing a seamless and efficient home automation experience.",
-    imagePaths: ["/images/illustration/lumos.png"],
-    tech: [
-      { name: "n8n", isMain: true },
-      { name: "python" },
-      { name: "gemini" },
-      { name: "flutter" },
-      { name: "arduino" },
-      { name: "dart" },
-    ],
-    github: "https://github.com/Kimbohy/lumos",
-  },
-  {
+    slug: "local-rag-agent",
     title: "Local RAG Agent",
+    headline: "Local RAG agent for document question answering",
     description:
-      "Fully local retrieval-augmented generation API with dynamic document ingestion",
+      "Ask questions about local PDFs and receive answers with source citations using FastAPI, LlamaIndex, ChromaDB and Ollama.",
+    problem:
+      "Users need to search their own documents and trace answers to the source while keeping processing on local infrastructure.",
     longDescription:
-      "A Retrieval-Augmented Generation (RAG) system built with FastAPI and LlamaIndex, running entirely on local infrastructure with no external API dependency. Documents are chunked, embedded, and stored in a persistent Chroma vector database, then queried through a local LLM served via Ollama. The API exposes endpoints to query the knowledge base with source citations and to upload PDF files on the fly, which are parsed and incrementally indexed into the existing vector store without re-processing the whole corpus.",
-    imagePaths: ["/images/illustration/rag-agent.png"],
+      "A FastAPI upload endpoint accepts PDFs. LlamaIndex chunks and embeds their contents for storage in ChromaDB. At query time, retrieved passages provide context for a model served by Ollama. New uploads are indexed incrementally without rebuilding the whole collection.",
+    related: ["gpt-2-malagasy-fine-tuning", "lumos"],
+    images: [
+      {
+        src: "/images/illustration/rag-agent.png",
+        alt: "Local RAG diagram showing document ingestion, vector storage, retrieval and cited answers",
+        width: 1698,
+        height: 926,
+      },
+    ],
     tech: [
       { name: "python", isMain: true },
       { name: "fastapi" },
@@ -323,3 +632,22 @@ export const mlProjects: ProjectData[] = [
     github: "https://github.com/Kimbohy/rag-agent",
   },
 ];
+
+// Lumos is featured in both modes and has one canonical project page.
+const developmentSlugs = new Set(projects.map(({ slug }) => slug));
+export const mlOnlyProjects = mlProjects.filter(
+  ({ slug }) => !developmentSlugs.has(slug),
+);
+export const allProjects = [...projects, ...mlOnlyProjects];
+
+export function projectDefaultMode(slug: string) {
+  return developmentSlugs.has(slug) ? "dev" : "ml";
+}
+
+export function projectPath(slug: string) {
+  return `/projects/${slug}`;
+}
+
+export function projectCover(slug: string) {
+  return `/images/project-covers/${slug}.jpg`;
+}

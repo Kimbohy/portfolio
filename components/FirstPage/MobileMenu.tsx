@@ -77,8 +77,12 @@ function MobileMenu({
         {isMenuOpen && (
           <motion.nav
             ref={menuRef}
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
+            variants={{
+              hidden: { opacity: 0, y: -20 },
+              visible: { opacity: 1, y: 0 },
+            }}
+            initial="hidden"
+            animate="visible"
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.3 }}
             className="sm:hidden absolute top-full inset-x-0 bg-transparent backdrop-blur-lg backdrop-brightness-40"

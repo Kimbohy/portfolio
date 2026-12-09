@@ -39,7 +39,7 @@ export default function TechImage({
 function TooltipContent({ tech }: { tech: Tech }) {
   return (
     <div className="p-3 max-w-xs">
-      <h3 className="font-semibold text-lg mb-1 text-secondary">{tech.name}</h3>
+      <p className="font-semibold text-lg mb-1 text-secondary">{tech.name}</p>
       <p className="text-sm text-gray-300">{tech.desc}</p>
     </div>
   );
@@ -66,26 +66,26 @@ export function TechImageWithTooltip({
       className="relative group inline-block"
     >
       {/* Tech Image */}
-      <Image
-        src={`/images/icons/${tech.tech}.svg`}
-        alt={tech.name}
-        width={36}
-        height={36}
-        className={
-          className + " cursor-pointer hover:translate-y-[-2px] transition-all"
-        }
-        sizes="(min-width: 768px) 36px, 28px"
-        onClick={() => {
-          window.open(tech.link, "_blank");
-        }}
-      />
+      <a href={tech.link} target="_blank" rel="noopener noreferrer">
+        <Image
+          src={`/images/icons/${tech.tech}.svg`}
+          alt={tech.name}
+          width={36}
+          height={36}
+          className={
+            className +
+            " cursor-pointer hover:translate-y-[-2px] transition-all"
+          }
+          sizes="(min-width: 768px) 36px, 28px"
+        />
+      </a>
 
       {/* Tooltip */}
       <div
         role="tooltip"
         className="
           absolute left-1/2 -translate-x-1/2 bottom-full mb-2
-          opacity-0 invisible group-hover:opacity-100 group-hover:visible
+          opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible
           transition-all duration-500 ease-in-out
           bg-gray-900 border border-gray-700 rounded-lg shadow-xl
           z-50 pointer-events-none group-hover:pointer-events-auto

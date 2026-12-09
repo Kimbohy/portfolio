@@ -19,6 +19,12 @@ const nextConfig: NextConfig = {
 
   async headers() {
     return [
+      ...["/api/:path*", "/rickroll", "/googleb1eba030c1039246.html"].map(
+        (source) => ({
+          source,
+          headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+        }),
+      ),
       {
         source: "/:path*",
         headers: [

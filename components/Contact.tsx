@@ -1,3 +1,4 @@
+import { profiles } from "@/const/profile";
 import { BookOpen } from "lucide-react";
 import Messaging from "./Contact/Messaging";
 import Image from "next/image";
@@ -26,7 +27,7 @@ function Contact({
           className="flex flex-wrap items-center justify-end text-lg whitespace-nowrap md:gap-x-4 lg:gap-x-7 lg:text-2xl"
         >
           <a
-            href="https://github.com/Kimbohy"
+            href={profiles.github}
             target="_blank"
             rel="noopener noreferrer"
             className={linkClassName}
@@ -40,7 +41,7 @@ function Contact({
             <span className="sr-only md:not-sr-only">/Kimbohy</span>
           </a>
           <a
-            href="https://linkedin.com/in/lovatiana-rabarijaona"
+            href={profiles.linkedin}
             target="_blank"
             rel="noopener noreferrer"
             className={linkClassName}
@@ -58,7 +59,7 @@ function Contact({
           <a
             href="/rickroll"
             target="_blank"
-            rel="noopener noreferrer"
+            rel="nofollow noopener noreferrer"
             className={linkClassName}
           >
             <BookOpen size={28} />
