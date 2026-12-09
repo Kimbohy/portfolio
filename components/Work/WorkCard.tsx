@@ -2,10 +2,11 @@
 import Link from "next/link";
 import Image from "next/image";
 import WorkImages from "./WorkImages";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { TechList } from "./TechList";
 import type { ProjectData } from "@/const/works";
 import PhoneImages from "./PhoneImages";
+import styles from "./ProjectTitle.module.css";
 
 function WorkCard({
   title,
@@ -17,8 +18,10 @@ function WorkCard({
   tech,
   github,
   website,
+  children,
 }: Omit<ProjectData, "slug" | "problem" | "related" | "headline"> & {
   href: string;
+  children?: ReactNode;
 }) {
   const [techDetailsOpen, setTechDetailsOpen] = useState(false);
   const techRef = useRef<HTMLDivElement>(null);
@@ -69,8 +72,8 @@ function WorkCard({
   }, []);
 
   return (
-    <div className="flex flex-col items-center justify-end min-h-[24rem] gap-28 p-4 md:p-0">
-      <div className="flex flex-col lg:flex-row w-full md:pl-20 rounded-lg h-fit">
+    <div className="flex flex-col items-center justify-end min-h-[24rem] p-4 md:p-0">
+      <div className="mb-28 flex flex-col lg:flex-row w-full md:pl-20 rounded-lg h-fit">
         <div
           data-reveal
           className="relative w-full md:w-[700px] left-0 md:left-0 [--reveal-travel:6px]"
@@ -92,12 +95,8 @@ function WorkCard({
               </span>
             )}
             <h3 className="text-3xl md:text-5xl text-secondary">
-              <Link
-                href={href}
-                prefetch={false}
-                className="hover:underline underline-offset-4"
-              >
-                {title}
+              <Link href={href} prefetch={false}>
+                <span className={styles.title}>{title}</span>
               </Link>
             </h3>
             <p className="text-lg md:text-xl text-secondary mb-2">
@@ -184,6 +183,7 @@ function WorkCard({
           </div>
         </div>
       </div>
+      {children}
       <div
         aria-hidden="true"
         data-project-divider

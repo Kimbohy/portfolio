@@ -1,5 +1,6 @@
 import { useGlitch } from "@/utils/glitch";
 import Image from "next/image";
+import Link from "next/link";
 
 const path = "/images/logo/";
 const framesName = [
@@ -10,11 +11,12 @@ const framesName = [
   "Frame 5.svg",
 ];
 
-export default function Glitch({ href }: { href: string }) {
+export default function Glitch({ href, label }: { href: string; label: string }) {
   const currentFrame = useGlitch(true, framesName.length - 1);
+  const Anchor = href.startsWith("/") ? Link : "a";
 
   return (
-    <a href={href} aria-label="Back to the top" className="flex items-center">
+    <Anchor href={href} aria-label={label} className="flex items-center">
       <div className="relative w-[80px] md:w-[100px]">
         {framesName.map((frame, index) => (
           <Image
@@ -29,6 +31,6 @@ export default function Glitch({ href }: { href: string }) {
           />
         ))}
       </div>
-    </a>
+    </Anchor>
   );
 }

@@ -84,6 +84,6 @@ This project is open source and available under the [MIT License](LICENSE).
 
 ## Publishing a project
 
-Add the project to `const/works.ts` with a stable slug, its implementation details, descriptive screenshot text and related project slugs. Supply a 1200 × 630 JPEG at `public/images/project-covers/<slug>.jpg` for the project header and social previews. Only publish repository links that the project actually shares.
+Add the project to `const/works.ts` with a stable slug, its implementation details, descriptive screenshot text and related project slugs. The detail gallery includes every image in `images` and any `additionalImages` reserved for the detail page. Supply a 1200 × 630 JPEG at `public/images/project-covers/<slug>.jpg` for the first preview, directory thumbnail and social cards. Only publish repository links that the project actually shares.
 
 The project directory, detail routes and sitemap use this catalogue at build time. Projects appearing in both portfolio modes share one URL. The production origin and public profile links are in `const/profile.ts`. Keep the Google verification file in `public/` when deploying.

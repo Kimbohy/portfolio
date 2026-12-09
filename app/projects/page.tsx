@@ -1,11 +1,26 @@
-import Link from "next/link";
+import Image from "next/image";
 import StructuredData from "@/components/StructuredData";
+import projectTitleStyles from "@/components/Work/ProjectTitle.module.css";
+import {
+  breadcrumbSchema,
+  ProjectBreadcrumbs,
+  projectTrail,
+} from "@/components/Work/ProjectBreadcrumbs";
+import {
+  ProjectGroups,
+  ProjectLink,
+  ProjectShell,
+} from "@/components/Work/ProjectShell";
 import { displayName } from "@/const/profile";
 import {
   allProjects,
+  mlProjects,
   mlOnlyProjects,
+  projectCover,
+  projectDefaultMode,
   projectPath,
   projects,
+  type ProjectData,
 } from "@/const/works";
 import { absoluteUrl, pageMetadata, website } from "@/utils/seo";
 
@@ -13,11 +28,44 @@ const title = "Software and machine learning projects";
 const description = `Explore ${displayName}’s web applications, mobile apps and machine learning projects, with implementation details, technology stacks and available source code.`;
 export const metadata = pageMetadata("/projects", title, description);
 
-export default function Projects() {
+function projectCard(project: ProjectData) {
   return (
-    <main className="min-h-screen bg-background px-5 py-10 text-secondary sm:px-10">
+    <li key={project.slug} className="border-t border-border">
+      <ProjectLink
+        path={projectPath(project.slug)}
+        defaultMode={projectDefaultMode(project.slug)}
+        prefetch={false}
+        className="flex h-full items-start gap-4 py-5 focus-visible:outline-primary-light"
+      >
+        <Image
+          src={projectCover(project.slug)}
+          alt=""
+          width={1200}
+          height={630}
+          sizes="(min-width: 1024px) 128px, 80px"
+          className="mt-1 aspect-video w-20 shrink-0 rounded-md border border-border object-cover lg:w-32"
+        />
+        <div>
+          <h3 className="text-lg font-medium leading-tight">
+            <span className={projectTitleStyles.title}>{project.headline}</span>
+          </h3>
+          <p className="mt-2 leading-relaxed text-foreground-muted">
+            {project.description}
+          </p>
+        </div>
+      </ProjectLink>
+    </li>
+  );
+}
+
+export default function Projects() {
+  const trail = projectTrail();
+  const breadcrumbs = breadcrumbSchema(trail);
+  return (
+    <ProjectShell>
       <StructuredData
         graph={[
+          breadcrumbs,
           {
             "@type": "CollectionPage",
             "@id": absoluteUrl("/projects#collection"),
@@ -25,6 +73,7 @@ export default function Projects() {
             name: title,
             description,
             inLanguage: "en",
+            breadcrumb: { "@id": breadcrumbs["@id"] },
             isPartOf: { "@id": website["@id"] },
             mainEntity: {
               "@type": "ItemList",
@@ -38,50 +87,19 @@ export default function Projects() {
           },
         ]}
       />
-      <div className="mx-auto max-w-6xl">
-        <Link
-          href="/"
-          className="text-foreground-muted underline underline-offset-4"
-        >
-          {displayName}’s portfolio
-        </Link>
-        <h1 className="mt-12 max-w-4xl text-4xl font-semibold tracking-tight sm:text-6xl">
-          {title}
-        </h1>
-        <p className="mt-4 max-w-2xl text-lg text-foreground-muted">
-          From Android widgets to Malagasy language models, these projects show
-          what I built, how it works and the tools behind it.
-        </p>
-        {[
-          { heading: "Web, mobile and connected devices", list: projects },
-          {
-            heading: "Machine learning and data science",
-            list: mlOnlyProjects,
-          },
-        ].map(({ heading, list }) => (
-          <section key={heading} className="mt-12">
-            <h2 className="mb-3 text-2xl font-medium">{heading}</h2>
-            <ul className="grid gap-x-10 sm:grid-cols-2">
-              {list.map((project) => (
-                <li key={project.slug} className="border-t border-border py-5">
-                  <h3 className="text-xl">
-                    <Link
-                      href={projectPath(project.slug)}
-                      prefetch={false}
-                      className="underline decoration-primary-light underline-offset-4 hover:text-primary-light"
-                    >
-                      {project.headline}
-                    </Link>
-                  </h3>
-                  <p className="mt-2 leading-relaxed text-foreground-muted">
-                    {project.description}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
-    </main>
+      <ProjectBreadcrumbs trail={trail} />
+      <h1 className="mt-12 max-w-4xl text-4xl font-semibold tracking-tight sm:text-6xl">
+        {title}
+      </h1>
+      <p className="mt-4 max-w-2xl text-lg text-foreground-muted">
+        From Android widgets to Malagasy language models, these projects show
+        what I built, how it works and the tools behind it.
+      </p>
+      <ProjectGroups
+        dev={projects.filter((project) => !mlProjects.includes(project)).map(projectCard)}
+        ml={mlOnlyProjects.map(projectCard)}
+        shared={projects.filter((project) => mlProjects.includes(project)).map(projectCard)}
+      />
+    </ProjectShell>
   );
 }

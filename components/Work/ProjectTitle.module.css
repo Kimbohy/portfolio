@@ -1,0 +1,24 @@
+.title {
+  padding-bottom: 0.06em;
+  background: linear-gradient(currentColor, currentColor) center bottom / 0% 1px
+    no-repeat;
+  /* Give each line of a wrapped title its own centered stroke. */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+a:focus-visible .title {
+  background-size: 100% 1px;
+}
+
+@media (hover: hover) {
+  a:hover .title {
+    background-size: 100% 1px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .title {
+    transition: background-size 280ms ease-out;
+  }
+}

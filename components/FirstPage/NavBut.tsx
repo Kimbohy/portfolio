@@ -1,4 +1,7 @@
 import { motion } from "motion/react";
+import Link from "next/link";
+
+const MotionLink = motion.create(Link);
 
 const containerVariants = {
   hidden: {
@@ -23,12 +26,11 @@ function NavBut({
   D_lay: number;
   onClick?: () => void;
 }) {
+  const Anchor = to.startsWith("/") ? MotionLink : motion.a;
   return (
-    <motion.a
+    <Anchor
       href={to}
       variants={containerVariants}
-      initial="hidden"
-      animate="visible"
       transition={{ type: "spring", stiffness: 40, delay: D_lay }}
       className="h-full group flex items-center justify-center"
       onClick={onClick}
@@ -36,7 +38,7 @@ function NavBut({
       <span className="relative inline-block cursor-pointer text-secondary text-base md:text-xl lg:text-2xl group-hover:translate-y-[-4px] transition-all duration-200">
         {text}
       </span>
-    </motion.a>
+    </Anchor>
   );
 }
 

@@ -18,6 +18,7 @@ export interface ProjectData {
   problem: string;
   longDescription: string;
   images: ProjectImage[];
+  additionalImages?: ProjectImage[];
   coverAlt?: string;
   related: string[];
   platform?: "web" | "mobile";
@@ -320,6 +321,20 @@ export const projects: ProjectData[] = [
         height: 957,
       },
     ],
+    additionalImages: [
+      {
+        src: "/images/rahona/rahona5.png",
+        alt: "Rahona control settings with keyboard mappings for the gamepad",
+        width: 1913,
+        height: 957,
+      },
+      {
+        src: "/images/rahona/rahona6.png",
+        alt: "Rahona player registration screen",
+        width: 1913,
+        height: 957,
+      },
+    ],
     tech: [
       { name: "react", isMain: true },
       { name: "nestjs", isMain: true },
@@ -418,6 +433,14 @@ export const projects: ProjectData[] = [
       {
         src: "/images/doquest/do-quest4.png",
         alt: "Empty DoQuest quest log with an option to create a quest",
+        width: 906,
+        height: 700,
+      },
+    ],
+    additionalImages: [
+      {
+        src: "/images/doquest/do-quest5.png",
+        alt: "DoQuest quest editor showing the experience and gold rewards for each difficulty",
         width: 906,
         height: 700,
       },
@@ -616,6 +639,10 @@ export const mlOnlyProjects = mlProjects.filter(
   ({ slug }) => !developmentSlugs.has(slug),
 );
 export const allProjects = [...projects, ...mlOnlyProjects];
+
+export function projectDefaultMode(slug: string) {
+  return developmentSlugs.has(slug) ? "dev" : "ml";
+}
 
 export function projectPath(slug: string) {
   return `/projects/${slug}`;
