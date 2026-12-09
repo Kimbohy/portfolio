@@ -3,7 +3,7 @@ import FlipWordsCp from "./FirstPage/FlipWords";
 import Header from "./FirstPage/Header";
 import ParticleLandscape from "./FirstPage/ParticleLandscape";
 import ScrollButton from "./FirstPage/ScrollButton";
-import { TextHoverEffect } from "./ui/text-hover-effect";
+import HeroTitle from "./FirstPage/HeroTitle";
 import styles from "./FirstPage/Hero.module.css";
 
 interface FirstPageProps {
@@ -28,15 +28,7 @@ function FirstPage({
       {showHeader && <Header />}
       <ParticleLandscape mode={mode} />
       <div className={styles.intro}>
-        <p className={styles.welcome}>
-          {mode === "ml" ? "Welcome to ML" : "Welcome"}
-        </p>
-        <h1 className={styles.title} id={`${topId}-title`}>
-          <TextHoverEffect
-            text={mode === "ml" ? "Data scientist" : "Developer"}
-            title={mode === "ml" ? "Data science" : "Developer"}
-          />
-        </h1>
+        <HeroTitle mode={mode} id={`${topId}-title`} />
         <FlipWordsCp mode={mode} />
       </div>
       <ScrollButton targetId={aboutId} />

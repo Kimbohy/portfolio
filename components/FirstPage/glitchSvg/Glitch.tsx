@@ -20,12 +20,12 @@ export default function Glitch({ href }: { href: string }) {
           <Image
             key={frame}
             src={`${path}${frame}`}
-            alt="logo"
+            alt=""
             className={`w-full h-full ${index === currentFrame ? "block" : "hidden"}`}
             width={273}
             height={173}
             sizes="(min-width: 768px) 100px, 80px"
-            priority={index === 0}
+            loading={index === 0 ? "eager" : "lazy"}
           />
         ))}
       </div>

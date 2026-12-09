@@ -9,7 +9,7 @@ A modern, interactive portfolio built with Next.js 16 (App Router): smooth anima
 - **Animated UI**: animations powered by [Motion](https://motion.dev)
 - **Contact Form**: validated API route + Nodemailer (Gmail SMTP), honeypot anti-spam
 - **Tech Showcase** and **Work Portfolio** with image galleries
-- **SEO**: generated Open Graph image, `robots.txt`, `sitemap.xml`
+- **SEO**: a project directory at `/projects`, prerendered project pages, per-page social cards, structured data, `robots.txt` and `sitemap.xml`
 
 ## Tech Stack
 
@@ -51,6 +51,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `pnpm start`     | Run the production build    |
 | `pnpm lint`      | ESLint                      |
 | `pnpm typecheck` | TypeScript (`tsc --noEmit`) |
+| `pnpm check:seo` | Validate SEO output after `pnpm build` |
 
 ### Environment variables
 
@@ -79,3 +80,10 @@ See `.env.example`. `EMAIL_USER` / `EMAIL_PASSWORD` must be a Gmail address and 
 ## License
 
 This project is open source and available under the [MIT License](LICENSE).
+
+
+## Publishing a project
+
+Add the project to `const/works.ts` with a stable slug, its implementation details, descriptive screenshot text and related project slugs. Supply a 1200 × 630 JPEG at `public/images/project-covers/<slug>.jpg` for the project header and social previews. Only publish repository links that the project actually shares.
+
+The project directory, detail routes and sitemap use this catalogue at build time. Projects appearing in both portfolio modes share one URL. The production origin and public profile links are in `const/profile.ts`. Keep the Google verification file in `public/` when deploying.

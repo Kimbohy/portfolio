@@ -16,6 +16,14 @@ import { parseAsStringLiteral, useQueryState } from "nuqs";
 export const MODES = ["dev", "ml"] as const;
 export type Mode = (typeof MODES)[number];
 
+const sectionIds = new Set(["top", "about", "work", "contact"]);
+
+export function modeForSectionHash(hash: string): Mode | null {
+  const id = hash.slice(1);
+  const ml = id.endsWith("-ml");
+  return sectionIds.has(ml ? id.slice(0, -3) : id) ? (ml ? "ml" : "dev") : null;
+}
+
 const modeParser = parseAsStringLiteral(MODES)
   .withDefault("dev")
   .withOptions({ history: "replace", shallow: true, clearOnDefault: true });
@@ -53,8 +61,10 @@ function ModeUrlSync({
 
   // URL -> état (arrivée sur ?mode=ml, retour arrière, etc.)
   useEffect(() => {
-    onUrlModeChange(urlMode);
-  }, [urlMode, onUrlModeChange]);
+    const target = modeForSectionHash(window.location.hash) ?? urlMode;
+    onUrlModeChange(target);
+    if (target !== urlMode) void setUrlMode(target);
+  }, [urlMode, onUrlModeChange, setUrlMode]);
 
   return null;
 }

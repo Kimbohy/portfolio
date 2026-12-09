@@ -1,4 +1,5 @@
-import { mlProjects, projects } from "@/const/works";
+import Link from "next/link";
+import { mlProjects, projectPath, projects } from "@/const/works";
 import WorkCard from "./Work/WorkCard";
 
 function Work({
@@ -16,11 +17,28 @@ function Work({
         data-reveal="heading"
         className="p-3 md:p-5 text-4xl md:text-6xl text-secondary bg-background"
       >
-        Work
+        {mode === "ml" ? "Machine learning projects" : "Development projects"}
       </h2>
+      <Link
+        href="/projects"
+        className="mx-4 inline-block text-secondary underline underline-offset-4 md:mx-6"
+      >
+        Browse all projects
+      </Link>
       <div className="flex flex-col gap-16 md:gap-24 bg-background h-max pt-8 md:pt-16 ">
-        {workList.map((project, index) => (
-          <WorkCard key={index} {...project} />
+        {workList.map((project) => (
+          <WorkCard
+            key={project.slug}
+            href={projectPath(project.slug)}
+            title={project.title}
+            description={project.description}
+            longDescription={project.longDescription}
+            images={project.images}
+            platform={project.platform}
+            tech={project.tech}
+            github={project.github}
+            website={project.website}
+          />
         ))}
       </div>
     </div>

@@ -1,21 +1,25 @@
 "use client";
+import Link from "next/link";
 import Image from "next/image";
 import WorkImages from "./WorkImages";
 import { useEffect, useRef, useState } from "react";
 import { TechList } from "./TechList";
-import { ProjectData } from "@/const/works";
+import type { ProjectData } from "@/const/works";
 import PhoneImages from "./PhoneImages";
 
 function WorkCard({
   title,
   description,
   longDescription,
-  imagePaths,
+  images,
+  href,
   platform = "web",
   tech,
   github,
   website,
-}: ProjectData) {
+}: Omit<ProjectData, "slug" | "problem" | "related" | "headline"> & {
+  href: string;
+}) {
   const [techDetailsOpen, setTechDetailsOpen] = useState(false);
   const techRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -39,6 +43,7 @@ function WorkCard({
 
   // Click outside detection
   useEffect(() => {
+    if (!techDetailsOpen) return;
     const handleClickOutside = (event: MouseEvent) => {
       if (techRef.current && !techRef.current.contains(event.target as Node)) {
         setTechDetailsOpen(false);
@@ -53,7 +58,7 @@ function WorkCard({
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, []);
+  }, [techDetailsOpen]);
 
   useEffect(() => {
     return () => {
@@ -71,9 +76,9 @@ function WorkCard({
           className="relative w-full md:w-[700px] left-0 md:left-0 [--reveal-travel:6px]"
         >
           {platform === "mobile" ? (
-            <PhoneImages imagePaths={imagePaths} />
+            <PhoneImages slides={images} />
           ) : (
-            <WorkImages imagePaths={imagePaths} />
+            <WorkImages slides={images} />
           )}
         </div>
         <div className="flex flex-col items-start p-4 md:p-10 mt-8 md:mt-0">
@@ -86,7 +91,15 @@ function WorkCard({
                 Mobile app
               </span>
             )}
-            <h3 className="text-3xl md:text-5xl text-secondary">{title}</h3>
+            <h3 className="text-3xl md:text-5xl text-secondary">
+              <Link
+                href={href}
+                prefetch={false}
+                className="hover:underline underline-offset-4"
+              >
+                {title}
+              </Link>
+            </h3>
             <p className="text-lg md:text-xl text-secondary mb-2">
               {description}
             </p>
@@ -104,12 +117,12 @@ function WorkCard({
               >
                 <Image
                   src="/images/icons/github_bl.svg"
-                  alt="GitHub"
+                  alt=""
                   width={16}
                   height={16}
                   sizes="16px"
                 />
-                GitHub
+                GitHub<span className="sr-only"> repository for {title}</span>
               </a>
             ) : Array.isArray(github) ? (
               github.map((link, index) => (
@@ -122,12 +135,13 @@ function WorkCard({
                 >
                   <Image
                     src="/images/icons/github_bl.svg"
-                    alt={`GitHub Link ${index + 1}`}
+                    alt=""
                     width={16}
                     height={16}
                     sizes="16px"
                   />
-                  GitHub {index + 1}
+                  GitHub<span className="sr-only"> repository for {title}</span>{" "}
+                  · {link.split("/").pop()}
                 </a>
               ))
             ) : null}
@@ -140,12 +154,12 @@ function WorkCard({
               >
                 <Image
                   src="/images/icons/glob.svg"
-                  alt="Website"
+                  alt=""
                   width={20}
                   height={20}
                   sizes="20px"
                 />
-                Visit Site
+                Visit Site<span className="sr-only"> for {title}</span>
               </a>
             )}
           </div>

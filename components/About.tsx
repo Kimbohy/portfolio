@@ -1,5 +1,6 @@
 "use client";
 import { useRef } from "react";
+import { fullName } from "@/const/profile";
 import GlitchText from "./GlitchText";
 import { useMode } from "@/context/PortfolioMode";
 import { useInView } from "motion/react";
@@ -61,12 +62,12 @@ const EducationTimelineItem = ({
       </div>
 
       <div className="bg-card p-6 rounded-lg shadow-md">
-        <h4 className="font-semibold mb-2">
+        <p className="font-semibold mb-2">
           <GlitchText text={item.year} enabled={active && itemInView} />
-        </h4>
-        <h5 className="font-medium mb-2">
+        </p>
+        <h4 className="font-medium mb-2">
           <GlitchText text={item.degree} enabled={active && itemInView} />
-        </h5>
+        </h4>
         <p className="text-foreground mb-2">
           <GlitchText text={item.school} enabled={active && itemInView} />
         </p>
@@ -93,8 +94,8 @@ const About = ({
 
   const introText =
     mode === "ml"
-      ? "motivated and passionate about machine learning and applied AI, I am a student at MISA (Applied Mathematics, Computer Science, and Statistics). I am eager to apply my knowledge in model development, data analysis, and problem-solving to real-world challenges. With a strong foundation in coding and mathematics, I am focused on building practical AI systems that are reliable and useful."
-      : "motivated and passionate about computer science and technology, I am a student at MISA (Applied Mathematics, Computer Science, and Statistics). I am eager to apply my knowledge in programming and problem-solving to real-world challenges. With a strong foundation in coding and hardware programming, I am looking to further develop my skills through practical experiences and innovative projects.";
+      ? "an AI engineer in Madagascar with an interest in data science and machine learning. My projects range from fine-tuning GPT-2 for Malagasy to building a document question-answering API that runs locally. My studies at MISA bring applied mathematics, computer science and statistics into that work."
+      : "a full stack developer and AI engineer based in Madagascar. I build web applications, APIs and machine learning tools. My background at MISA combines applied mathematics, computer science and statistics, and I enjoy bringing those disciplines together in working software.";
 
   return (
     <div
@@ -112,7 +113,7 @@ const About = ({
               text="I am"
               enabled={mode === activeMode && introInView}
             />{" "}
-            <span className="text-5xl">Lovatiana RABARIJAONA</span>
+            <span className="text-5xl">{fullName}</span>
             , <br />
             <span>{introText}</span>
           </p>

@@ -1,4 +1,5 @@
 import { motion } from "motion/react";
+import type { ProjectImage } from "@/const/works";
 import Image from "next/image";
 import { useImageStack } from "./useImageStack";
 
@@ -6,9 +7,8 @@ const MotionDiv = motion.div;
 const STACK_OFFSET = 12;
 
 /** Pile d'images "desktop / web" (ratio ~3:2). */
-export default function WorkImages({ imagePaths }: { imagePaths: string[] }) {
-  const { images, isExchanging, bringToFront, rotate } =
-    useImageStack(imagePaths);
+export default function WorkImages({ slides }: { slides: ProjectImage[] }) {
+  const { images, isExchanging, bringToFront, rotate } = useImageStack(slides);
   const stackPadding = Math.max(images.length - 1, 0) * STACK_OFFSET;
 
   return (
@@ -19,14 +19,23 @@ export default function WorkImages({ imagePaths }: { imagePaths: string[] }) {
         paddingRight: `${stackPadding}px`,
       }}
     >
+      {images.length > 1 && (
+        <button
+          type="button"
+          onClick={rotate}
+          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-20 focus:rounded focus:bg-background focus:p-2 focus:text-secondary"
+        >
+          Next project screenshot
+        </button>
+      )}
       {images.map((image, index) => {
         const position = index * STACK_OFFSET;
         const zIndex = 10 - index;
         const brightness = index === 0 ? 1 : 1 / (index + 1);
         return (
           <MotionDiv
-            key={image}
-            layoutId={image}
+            key={image.src}
+            layoutId={image.src}
             className="w-full max-h-[400px] md:w-[600px] rounded-xl absolute cursor-pointer overflow-hidden select-none [touch-action:pan-y_pinch-zoom]!"
             style={{
               left: `${position}px`,
@@ -60,12 +69,11 @@ export default function WorkImages({ imagePaths }: { imagePaths: string[] }) {
             }}
           >
             <Image
-              src={image}
-              alt="work"
-              width={600}
-              height={400}
+              src={image.src}
+              alt={image.alt}
+              width={image.width}
+              height={image.height}
               className="w-full h-auto"
-              loading={index === 0 ? "eager" : "lazy"}
               sizes="(min-width: 768px) 600px, 100vw"
               draggable={false}
             />

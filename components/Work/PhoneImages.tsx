@@ -1,4 +1,5 @@
 import { motion } from "motion/react";
+import type { ProjectImage } from "@/const/works";
 import Image from "next/image";
 import { useImageStack } from "./useImageStack";
 
@@ -22,9 +23,8 @@ const PANEL_PADDING = "2rem";
  * Les tailles sont calculées en CSS (unités `cqh` / `cqw` du conteneur) : aucun
  * calcul en JavaScript, aucun ResizeObserver.
  */
-export default function PhoneImages({ imagePaths }: { imagePaths: string[] }) {
-  const { images, isExchanging, bringToFront, rotate } =
-    useImageStack(imagePaths);
+export default function PhoneImages({ slides }: { slides: ProjectImage[] }) {
+  const { images, isExchanging, bringToFront, rotate } = useImageStack(slides);
 
   const phoneWidth = `(100cqh * ${PHONE_RATIO})`;
   // Décalage entre deux téléphones, réduit automatiquement s'il y en a beaucoup
@@ -32,12 +32,21 @@ export default function PhoneImages({ imagePaths }: { imagePaths: string[] }) {
   const step = `max(1.25rem, min(${phoneWidth} * ${VISIBLE_PART}, (100cqw - ${PANEL_PADDING} - ${phoneWidth}) / ${gaps}))`;
 
   return (
-    <div className="flex justify-center items-stretch w-full md:w-[600px] aspect-square md:aspect-[3/2] p-4 rounded-xl bg-secondary/5 ring-1 ring-secondary/10 overflow-hidden [container-type:size] mt-20 ml-4">
+    <div className="relative flex justify-center items-stretch w-full md:w-[600px] aspect-square md:aspect-[3/2] p-4 rounded-xl bg-secondary/5 ring-1 ring-secondary/10 overflow-hidden [container-type:size] mt-20 ml-4">
+      {images.length > 1 && (
+        <button
+          type="button"
+          onClick={rotate}
+          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-20 focus:rounded focus:bg-background focus:p-2 focus:text-secondary"
+        >
+          Next project screenshot
+        </button>
+      )}
       {images.map((image, index) => {
         const brightness = 1 / (1 + index * 0.7);
         return (
           <MotionDiv
-            key={image}
+            key={image.src}
             layout
             className="relative shrink-0 h-full rounded-[1.75rem] border-[5px] border-neutral-800 bg-black overflow-hidden shadow-xl cursor-pointer select-none [touch-action:pan-y_pinch-zoom]!"
             style={{
@@ -64,11 +73,10 @@ export default function PhoneImages({ imagePaths }: { imagePaths: string[] }) {
             }}
           >
             <Image
-              src={image}
-              alt="Mobile app screenshot"
+              src={image.src}
+              alt={image.alt}
               fill
               className="object-cover"
-              loading={index === 0 ? "eager" : "lazy"}
               sizes="(min-width: 768px) 180px, 45vw"
               draggable={false}
             />

@@ -1,19 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
-import { useMode, type Mode } from "@/context/PortfolioMode";
-
-const BASE_SECTION_IDS = new Set(["top", "about", "work", "contact"]);
-
-/** "about-ml" -> { targetMode: "ml" } ; null si ce n'est pas une section connue */
-function parseSectionHash(hash: string): { targetMode: Mode } | null {
-  const rawId = hash.replace("#", "");
-  const isMl = rawId.endsWith("-ml");
-  const baseId = isMl ? rawId.slice(0, -3) : rawId;
-
-  if (!BASE_SECTION_IDS.has(baseId)) return null;
-  return { targetMode: isMl ? "ml" : "dev" };
-}
+import { useEffect, useRef } from "react";
+import { modeForSectionHash, useMode } from "@/context/PortfolioMode";
 
 /**
  * Gère les liens d'ancre (#about, #work-ml, ...) :
@@ -23,25 +11,51 @@ function parseSectionHash(hash: string): { targetMode: Mode } | null {
 export default function HashSync() {
   const { mode, setMode } = useMode();
 
-  useEffect(() => {
-    const parsed = parseSectionHash(window.location.hash);
-    if (parsed && parsed.targetMode !== mode) setMode(parsed.targetMode);
-  }, [mode, setMode]);
+  const pendingSection = useRef("");
 
   useEffect(() => {
-    const clearHash = () => {
-      const { hash, pathname, search } = window.location;
-      if (!parseSectionHash(hash)) return;
+    let clearTimer: number | undefined;
+    let frame: number | undefined;
+    function syncHash() {
+      window.clearTimeout(clearTimer);
+      if (frame !== undefined) window.cancelAnimationFrame(frame);
+      const { hash } = window.location;
+      const target = modeForSectionHash(hash);
+      if (!target) return;
+      if (target !== mode) {
+        pendingSection.current = hash;
+        setMode(target);
+        return;
+      }
 
-      window.setTimeout(() => {
-        window.history.replaceState(null, "", `${pathname}${search}`);
+      // The browser initially targeted an inert panel. Wait for the new layout.
+      if (pendingSection.current === hash) {
+        pendingSection.current = "";
+        frame = window.requestAnimationFrame(() => {
+          document
+            .getElementById(hash.slice(1))
+            ?.scrollIntoView({ behavior: "instant" });
+        });
+      }
+      clearTimer = window.setTimeout(() => {
+        const current = window.location;
+        if (current.hash === hash) {
+          window.history.replaceState(
+            window.history.state,
+            "",
+            current.pathname + current.search,
+          );
+        }
       }, 400);
+    }
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    return () => {
+      window.clearTimeout(clearTimer);
+      if (frame !== undefined) window.cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", syncHash);
     };
-
-    window.addEventListener("hashchange", clearHash);
-    clearHash();
-    return () => window.removeEventListener("hashchange", clearHash);
-  }, []);
+  }, [mode, setMode]);
 
   return null;
 }

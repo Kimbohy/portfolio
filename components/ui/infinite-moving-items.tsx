@@ -47,6 +47,7 @@ export const InfiniteMovingItems = ({
       items.map((item, itemIndex) => ({
         key: `${repeatIndex}-${itemIndex}-${item}`,
         value: item,
+        duplicate: repeatIndex > 0,
       })),
     ).flat();
   }, [items]);
@@ -184,10 +185,10 @@ export const InfiniteMovingItems = ({
         )}
       >
         {repeatedItems.map((item) => (
-          <li key={item.key}>
+          <li key={item.key} aria-hidden={item.duplicate || undefined}>
             <Image
               src={`/images/icons/${item.value + suffix}.svg`}
-              alt={item.value}
+              alt={item.duplicate ? "" : item.value}
               height={80}
               width={80}
               className="h-10 w-10 md:h-20 md:min-w-20 object-contain"

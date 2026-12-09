@@ -25,6 +25,34 @@ export interface Tech {
 
 const techList: Tech[] = [
   {
+    tech: "seaborn",
+    name: "seaborn",
+    desc: "Statistical data visualization for Python.",
+    link: "https://seaborn.pydata.org/",
+    type: "library",
+  },
+  {
+    tech: "kotlin",
+    name: "Kotlin",
+    desc: "A programming language used for Android development.",
+    link: "https://kotlinlang.org/",
+    type: "language",
+  },
+  {
+    tech: "android",
+    name: "Android",
+    desc: "An operating system for mobile devices.",
+    link: "https://developer.android.com/",
+    type: "tools",
+  },
+  {
+    tech: "riverpod",
+    name: "Riverpod",
+    desc: "A state management library for Dart and Flutter.",
+    link: "https://riverpod.dev/",
+    type: "library",
+  },
+  {
     tech: "angular",
     name: "Angular",
     desc: "A JavaScript framework for building web applications.",
