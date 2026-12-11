@@ -14,12 +14,12 @@ import {
 import { displayName } from "@/const/profile";
 import {
   allProjects,
-  mlProjects,
+  devOnlyProjects,
   mlOnlyProjects,
   projectCover,
   projectDefaultMode,
   projectPath,
-  projects,
+  sharedProjects,
   type ProjectData,
 } from "@/const/works";
 import { absoluteUrl, pageMetadata, website } from "@/utils/seo";
@@ -96,9 +96,9 @@ export default function Projects() {
         what I built, how it works and the tools behind it.
       </p>
       <ProjectGroups
-        dev={projects.filter((project) => !mlProjects.includes(project)).map(projectCard)}
+        dev={devOnlyProjects.map(projectCard)}
         ml={mlOnlyProjects.map(projectCard)}
-        shared={projects.filter((project) => mlProjects.includes(project)).map(projectCard)}
+        shared={sharedProjects.map(projectCard)}
       />
     </ProjectShell>
   );

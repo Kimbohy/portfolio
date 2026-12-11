@@ -43,7 +43,7 @@ export default function WorkImages({ slides }: { slides: ProjectImage[] }) {
               zIndex: zIndex,
               filter: `brightness(${brightness})`,
             }}
-            onClick={() => bringToFront(index)}
+            onClick={() => bringToFront(image.src)}
             animate={{
               x: 0,
               y: 0,

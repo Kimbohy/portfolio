@@ -635,6 +635,9 @@ export const mlProjects: ProjectData[] = [
 
 // Lumos is featured in both modes and has one canonical project page.
 const developmentSlugs = new Set(projects.map(({ slug }) => slug));
+const mlSlugs = new Set(mlProjects.map(({ slug }) => slug));
+export const devOnlyProjects = projects.filter(({ slug }) => !mlSlugs.has(slug));
+export const sharedProjects = projects.filter(({ slug }) => mlSlugs.has(slug));
 export const mlOnlyProjects = mlProjects.filter(
   ({ slug }) => !developmentSlugs.has(slug),
 );

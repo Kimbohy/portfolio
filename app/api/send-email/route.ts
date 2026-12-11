@@ -28,34 +28,50 @@ function getTransporter(user: string, pass: string) {
 }
 
 export async function POST(request: Request) {
+  const contentType = request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
+  const nativeForm =
+    contentType === "application/x-www-form-urlencoded" ||
+    contentType === "multipart/form-data";
+
+  function failure(message: string, status: number) {
+    return nativeForm
+      ? new Response(message, { status })
+      : NextResponse.json({ message }, { status });
+  }
+
+  function success() {
+    return nativeForm
+      ? new Response(null, { status: 303, headers: { Location: "/contact/sent" } })
+      : NextResponse.json({ message: "Email sent successfully" });
+  }
+
   const user = process.env.EMAIL_USER;
   const pass = process.env.EMAIL_PASSWORD;
 
   if (!user || !pass) {
     console.error("send-email: EMAIL_USER / EMAIL_PASSWORD are not configured");
-    return NextResponse.json(
-      { message: "Service unavailable" },
-      { status: 503 },
-    );
+    return failure("Service unavailable", 503);
   }
 
   let body: unknown;
   try {
-    body = await request.json();
+    body = nativeForm
+      ? Object.fromEntries(await request.formData())
+      : await request.json();
   } catch {
-    return NextResponse.json({ message: "Invalid JSON body" }, { status: 400 });
+    return failure(nativeForm ? "Invalid form data" : "Invalid JSON body", 400);
   }
 
   const parsed = contactSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ message: "Invalid form data" }, { status: 400 });
+    return failure("Invalid form data", 400);
   }
 
   const { website, ...payload } = parsed.data;
 
   // Bot détecté : on répond "OK" sans rien envoyer
   if (website) {
-    return NextResponse.json({ message: "Email sent successfully" });
+    return success();
   }
 
   try {
@@ -70,13 +86,10 @@ export async function POST(request: Request) {
       html,
     });
 
-    return NextResponse.json({ message: "Email sent successfully" });
+    return success();
   } catch (error) {
     // Le détail reste dans les logs serveur, jamais dans la réponse
     console.error("send-email: failed to send", error);
-    return NextResponse.json(
-      { message: "Failed to send email" },
-      { status: 500 },
-    );
+    return failure("Failed to send email", 500);
   }
 }

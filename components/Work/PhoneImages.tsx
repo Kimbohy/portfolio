@@ -55,7 +55,7 @@ export default function PhoneImages({ slides }: { slides: ProjectImage[] }) {
               zIndex: 10 - index,
               filter: `brightness(${brightness})`,
             }}
-            onClick={() => bringToFront(index)}
+            onClick={() => bringToFront(image.src)}
             animate={{ opacity: isExchanging ? 0.5 : 1 }}
             transition={{ duration: 0.3 }}
             whileHover={index !== 0 ? { x: 8 } : undefined}
