@@ -1,0 +1,39 @@
+# Portfolio codebase review
+
+Reviewed commit `e369eb4` on 11 December 2026. The production build passes, both portfolio modes work, and the SEO check passes for all 16 canonical pages. The best first investment is a small browser regression suite. The clearest optimization with identical visual output is lossless compression of the project screenshots.
+
+## Implementation and verification
+
+The `fix/portfolio-review` branch implements the findings below. The gallery now tracks image identity during rapid input, the skills strip loops by one group, and the directory groups by slug. The contact form retains newer edits, fits at the five tested widths, and supports a native POST followed by a confirmation page. Escape closes the mobile menu and restores focus. The README now describes the shipped features.
+
+The 42 recompressed PNG files total **1,222,911 fewer bytes**. Each decoded RGBA image, its dimensions and its PNG metadata matched the original. Six screenshots captured from `e369eb4` cover both modes at phone and desktop widths and the contact form at both sizes. The browser suite also covers native delivery with an in-memory mail transport, retry after failure, keyboard navigation, swipes and marquee dragging. [Browser tests](../tests) · [Test commands](../README.md#scripts)
+
+ESLint, TypeScript, the production build and SEO checks for all 16 canonical pages passed. All 18 Playwright tests passed twice. Six targeted regression tests also failed as expected against the original commit, reproducing the draft, layout, gallery, skills-strip and menu issues.
+
+## Original findings
+
+### Improvements that preserve the current result
+
+| Improvement | Evidence | How to verify the change |
+| --- | --- | --- |
+| **Add browser coverage for the main visitor journeys.** The existing SEO script checks prerendered HTML. The mode switch, fragment scrolling and gallery controls depend on JavaScript after the page loads. | In Chrome, switching Dev → ML → Dev updated both the panel and URL. Opening `/#work-ml` selected ML and scrolled Work to the top. Selecting the second thumbnail on the Phase detail page showed slide 2 of 9. [SEO check](../scripts/check-seo.mjs) · [Mode navigation](../components/HashSync.tsx) | Turn those three observed results into tests against a production build. Add a successful and a failed contact submission with a stubbed response. Capture the two modes at phone and desktop widths with reduced motion enabled for repeatable visual comparisons. |
+| **Recompress the 42 project PNGs losslessly.** This is a small, measurable reduction in repository and deployment size. | An in-memory trial recompressed only the PNG image data. All 42 streams became smaller, saving **1,203,747 bytes (1.15 MiB)**, about 5.3% of the original files’ combined size. Every stream inflated to the exact original bytes. [Screenshot catalogue](../const/works.ts) | Preserve paths and all other PNG chunks, including color profiles. Compare decoded pixels and metadata before accepting each file. Next Image generates separate browser variants, so the measured saving applies to source assets. |
+| **Use project slugs consistently to identify shared entries.** The catalogue recognizes shared projects by slug. The directory uses object identity, which works today because both lists reference the same Lumos object. | A future editor could supply a separate object with the same slug and the directory would classify it differently from the catalogue. [Catalogue membership](../const/works.ts#L636) · [Directory grouping](../app/projects/page.tsx#L98) | Check all 14 unique project links in both modes. Lumos should appear once, in the active group, with the same destination and ordering as today. |
+
+### Visitor-facing issues worth fixing
+
+These changes target specific cases where the existing interaction loses input, clips content or selects the wrong item.
+
+| Priority | Finding | Smallest change and acceptance check |
+| --- | --- | --- |
+| High | **A successful send erases newer edits.** With a delayed response, the contact form sent the original message, accepted a later edit and then cleared that edit when success arrived. [Submission handler](../components/Contact/Messaging.tsx#L17) | Capture the submitted values. Clear the form on success only when the current draft still matches them. Verify an ordinary success clears the form, a later edit survives, and an error retains the draft for retry. |
+| High | **The email input is clipped at tablet widths.** At a 768 px viewport its bounds were x=700–1094, leaving only 68 px inside the viewport. It also extended past the right edge at 820 and 1024 px. The two-column row starts at the same breakpoint that narrows its parent to two-thirds width. [Contact layout](../components/Contact/Messaging.tsx#L43) | Keep the fields stacked until the row fits, or let both inputs shrink within a two-column grid. Check 390, 768, 820, 1024 and 1280 px with a long address. Compare the phone and wide-desktop layouts against the baseline. |
+| High | **The native contact form defaults to GET.** Both generated forms have only a class attribute. With JavaScript disabled, the browser puts named fields into the current page’s URL. The email handler currently accepts JSON. This finding comes from the emitted HTML and handler code. [Form](../components/Contact/Messaging.tsx#L39) · [Email handler](../app/api/send-email/route.ts#L42) | Give the form an explicit POST destination and handle native form data through the existing validation, honeypot and mail logic. Verify the native confirmation with a fake mail transport and keep the enhanced form’s current success/error flow. |
+| Medium | **Quick gallery clicks can show the wrong screenshot.** On Cards-tor, clicking slide 3 and then slide 2 within the 150 ms transition brought slide 1 to the front. Each pending callback uses an index captured before the preceding reorder. Both homepage stack layouts share this hook. [Image stack](../components/Work/useImageStack.ts#L23) | Select by stable image source and manage pending exchanges explicitly. Verify that the last clicked image wins, single clicks keep their timing, and keyboard and swipe rotations retain their order. |
+| Lower | **The scrolling skills strip can go blank.** At 1280 px, the Dev strip showed 11 icons at the start. Seeking its animation to 75% and 90% left zero icons inside its horizontal viewport. It starts scrolled to the middle and translates by the full repeated list width. [Scroll initialization](../components/ui/infinite-moving-items.tsx#L137) · [Keyframes](../app/globals.css#L138) | Loop over one repeated group, including its gap, and retain enough copies to cover the viewport while dragging. Sample the full cycle in both modes and preserve the current speed, drag interaction and reduced-motion behavior. |
+
+Two small follow-ups also surfaced. At a 390 px viewport, pressing Escape left the mobile navigation expanded. Closing it on Escape and returning focus to the menu button would improve keyboard use. The README also advertises a terminal component and links to a `LICENSE` file. Neither exists in the reviewed tree. Updating those references is a documentation-only task. [Mobile menu](../components/FirstPage/MobileMenu.tsx#L22) · [README](../README.md)
+
+### Original verification scope
+
+ESLint, TypeScript and the default Next.js 16.5.1 Turbopack production build passed on Node 24.23.0. The build ran in a temporary copy of the commit. All 42 catalogue screenshots matched their declared PNG dimensions, and every project cover and referenced project technology icon existed. Browser findings came from the local production build in headless Chrome. Contact responses were simulated. Live SMTP delivery, deployed performance and cross-browser rendering were outside this review.

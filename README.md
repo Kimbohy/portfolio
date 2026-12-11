@@ -1,11 +1,10 @@
 # Portfolio Website
 
-A modern, interactive portfolio built with Next.js 16 (App Router): smooth animations, an interactive terminal, a Dev / ML mode switch and a responsive design.
+A modern, interactive portfolio built with Next.js 16 (App Router): smooth animations, a Dev / ML mode switch and a responsive design.
 
 ## Features
 
 - **Dev / ML modes**: two portfolios in one page, switchable with a toggle and shareable through `?mode=ml`
-- **Interactive Terminal**: a functional terminal component with custom commands
 - **Animated UI**: animations powered by [Motion](https://motion.dev)
 - **Contact Form**: validated API route + Nodemailer (Gmail SMTP), honeypot anti-spam
 - **Tech Showcase** and **Work Portfolio** with image galleries
@@ -52,6 +51,9 @@ Open [http://localhost:3000](http://localhost:3000).
 | `pnpm lint`      | ESLint                      |
 | `pnpm typecheck` | TypeScript (`tsc --noEmit`) |
 | `pnpm check:seo` | Validate SEO output after `pnpm build` |
+| `pnpm test:e2e` | Run browser regressions against the production build |
+
+For the browser suite, run `pnpm exec playwright install chromium` once, then `pnpm build` and `pnpm test:e2e`. The suite starts a local server and uses simulated email delivery. Visual baselines cover both themes on desktop and phone in Chromium on Linux.
 
 ### Environment variables
 
@@ -70,7 +72,7 @@ See `.env.example`. `EMAIL_USER` / `EMAIL_PASSWORD` must be a Gmail address and 
 │   ├── PortfolioSections.tsx   # Sections of one mode (rendered for dev AND ml)
 │   ├── ModeScene.tsx           # Dev/ML transition wrapper
 │   ├── HashSync.tsx            # #anchor <-> mode handling
-│   ├── FirstPage/  Terminal/  Work/  Contact/  ui/
+│   ├── FirstPage/  Work/  Contact/  ui/
 ├── context/PortfolioMode.tsx   # Mode state (+ URL sync with nuqs)
 ├── const/                      # Projects, tech list
 ├── public/                     # Static assets
@@ -79,8 +81,7 @@ See `.env.example`. `EMAIL_USER` / `EMAIL_PASSWORD` must be a Gmail address and 
 
 ## License
 
-This project is open source and available under the [MIT License](LICENSE).
-
+This project is open source and available under the MIT License.
 
 ## Publishing a project
 

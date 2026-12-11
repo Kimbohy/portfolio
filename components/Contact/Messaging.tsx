@@ -6,29 +6,29 @@ type Status = "idle" | "loading" | "success" | "error";
 
 function Messaging({ children }: { children: ReactNode }) {
   const id = useId();
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    message: "",
-    website: "", // honeypot (voir app/api/send-email/route.ts)
-  });
   const [status, setStatus] = useState<Status>("idle");
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (status === "loading") return;
+    const form = e.currentTarget;
+    const submitted = new FormData(form);
     setStatus("loading");
 
     try {
-      const response = await fetch("/api/send-email", {
+      const response = await fetch(form.action, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(Object.fromEntries(submitted)),
       });
 
       if (!response.ok) throw new Error("Failed to send message");
 
       setStatus("success");
-      setFormData({ name: "", email: "", message: "", website: "" });
+      const draft = new FormData(form);
+      if (Array.from(submitted).every(([key, value]) => draft.get(key) === value)) {
+        form.reset();
+      }
     } catch (error) {
       setStatus("error");
       console.error("Error sending message:", error);
@@ -37,11 +37,13 @@ function Messaging({ children }: { children: ReactNode }) {
 
   return (
     <form
+      action="/api/send-email"
+      method="post"
       onSubmit={handleSubmit}
       className="flex flex-col gap-5 py-4 text-secondary md:gap-10 md:py-10"
     >
       <div className="flex flex-col gap-5 px-8 md:w-2/3 md:gap-10 md:px-10">
-        <div className="flex flex-col md:flex-row md:justify-between gap-4 md:gap-0">
+        <div className="flex flex-col gap-4 xl:flex-row xl:justify-between xl:gap-0">
           <div className="flex flex-col md:flex-row flex-nowrap">
             <label
               htmlFor={`${id}-name`}
@@ -49,17 +51,13 @@ function Messaging({ children }: { children: ReactNode }) {
             >
               Name :
             </label>
-            <div className="flex flex-col justify-center">
+            <div className="flex flex-col justify-center md:max-xl:min-w-0 md:max-xl:flex-1">
               <input
                 id={`${id}-name`}
                 name="name"
                 type="text"
                 autoComplete="name"
                 maxLength={100}
-                value={formData.name}
-                onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, name: e.target.value }))
-                }
                 className="pl-2 text-xl md:text-3xl bg-transparent outline-none"
                 required
               />
@@ -74,17 +72,13 @@ function Messaging({ children }: { children: ReactNode }) {
             >
               Mail :
             </label>
-            <div className="flex flex-col justify-center">
+            <div className="flex flex-col justify-center md:max-xl:min-w-0 md:max-xl:flex-1">
               <input
                 id={`${id}-email`}
                 name="email"
                 type="email"
                 autoComplete="email"
                 maxLength={254}
-                value={formData.email}
-                onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, email: e.target.value }))
-                }
                 className="pl-2 text-xl md:text-3xl bg-transparent outline-none"
                 required
               />
@@ -100,11 +94,7 @@ function Messaging({ children }: { children: ReactNode }) {
           <textarea
             id={`${id}-message`}
             name="message"
-            value={formData.message}
             maxLength={5000}
-            onChange={(e) =>
-              setFormData((prev) => ({ ...prev, message: e.target.value }))
-            }
             rows={10}
             className="grow pt-2 pl-2 text-xl md:text-3xl bg-transparent border-2 rounded-md outline-none border-secondary/50"
             required
@@ -120,10 +110,6 @@ function Messaging({ children }: { children: ReactNode }) {
             type="text"
             tabIndex={-1}
             autoComplete="off"
-            value={formData.website}
-            onChange={(e) =>
-              setFormData((prev) => ({ ...prev, website: e.target.value }))
-            }
           />
         </div>
       </div>

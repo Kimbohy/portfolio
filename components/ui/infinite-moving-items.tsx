@@ -5,10 +5,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { MouseEvent, TouchEvent } from "react";
 import Image from "next/image";
 
-const SPEED_TO_DURATION = {
-  fast: "20s",
-  normal: "40s",
-  slow: "1000s",
+const DURATION_SECONDS = {
+  fast: 20,
+  normal: 40,
+  slow: 1000,
 } as const;
 
 export const InfiniteMovingItems = ({
@@ -20,12 +20,13 @@ export const InfiniteMovingItems = ({
 }: {
   items: string[];
   direction?: "left" | "right";
-  speed?: keyof typeof SPEED_TO_DURATION;
+  speed?: keyof typeof DURATION_SECONDS;
   suffix?: string;
   className?: string;
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLUListElement>(null);
+  const groupWidth = useRef(0);
   const animationRef = useRef<number | null>(null);
   const velocityRef = useRef(0);
   // Valeurs de drag : stockées dans une ref (et pas en state) pour ne pas
@@ -39,10 +40,13 @@ export const InfiniteMovingItems = ({
   });
 
   const [isDragging, setIsDragging] = useState(false);
-  const [start, setStart] = useState(false);
+  const originalCopies = Math.max(3, Math.ceil(36 / Math.max(items.length, 1)));
 
   const repeatedItems = useMemo(() => {
-    const repeatCount = Math.max(3, Math.ceil(36 / Math.max(items.length, 1)));
+    // At the smallest icon spacing, 20 icons cover the 1500px viewport.
+    // Keep one more group for dragging and one for the animated translation.
+    const viewportCopies = Math.ceil(20 / Math.max(items.length, 1));
+    const repeatCount = Math.max(originalCopies, 2 + viewportCopies);
     return Array.from({ length: repeatCount }, (_, repeatIndex) =>
       items.map((item, itemIndex) => ({
         key: `${repeatIndex}-${itemIndex}-${item}`,
@@ -50,7 +54,7 @@ export const InfiniteMovingItems = ({
         duplicate: repeatIndex > 0,
       })),
     ).flat();
-  }, [items]);
+  }, [items, originalCopies]);
 
   useEffect(() => {
     return () => {
@@ -58,16 +62,10 @@ export const InfiniteMovingItems = ({
     };
   }, []);
 
-  const checkAndResetScroll = () => {
-    if (!containerRef.current || !scrollerRef.current) return;
-
-    const { scrollLeft } = containerRef.current;
-    const maxScroll =
-      scrollerRef.current.scrollWidth - containerRef.current.offsetWidth;
-
-    // Remet au milieu quand on atteint un bord, pour l'effet infini
-    if (scrollLeft <= 0 || scrollLeft >= maxScroll) {
-      containerRef.current.scrollLeft = maxScroll / 2;
+  const scrollToOffset = (offset: number) => {
+    const width = groupWidth.current;
+    if (containerRef.current && width > 0) {
+      containerRef.current.scrollLeft = ((offset % width) + width) % width;
     }
   };
 
@@ -98,8 +96,7 @@ export const InfiniteMovingItems = ({
     }
 
     const walk = clientX - container.offsetLeft - drag.startX;
-    container.scrollLeft = drag.scrollLeft - walk;
-    checkAndResetScroll();
+    scrollToOffset(drag.scrollLeft - walk);
 
     drag.lastX = clientX;
     drag.lastTime = timeStamp;
@@ -108,8 +105,7 @@ export const InfiniteMovingItems = ({
   const momentumScroll = () => {
     if (!containerRef.current || Math.abs(velocityRef.current) < 0.1) return;
 
-    containerRef.current.scrollLeft -= velocityRef.current * 10;
-    checkAndResetScroll();
+    scrollToOffset(containerRef.current.scrollLeft - velocityRef.current * 10);
     velocityRef.current *= 0.95; // friction
 
     if (Math.abs(velocityRef.current) > 0.1) {
@@ -137,19 +133,31 @@ export const InfiniteMovingItems = ({
   useEffect(() => {
     const container = containerRef.current;
     const scroller = scrollerRef.current;
-    if (!container || !scroller) return;
+    if (!container || !scroller || !items.length) return;
 
-    container.scrollLeft = (scroller.scrollWidth - container.offsetWidth) / 2;
-    container.style.setProperty(
-      "--animation-direction",
-      direction === "left" ? "forwards" : "reverse",
-    );
-    container.style.setProperty(
-      "--animation-duration",
-      SPEED_TO_DURATION[speed],
-    );
-    setStart(true);
-  }, [direction, speed, items.length]);
+    const measure = () => {
+      const first = scroller.children[0];
+      const next = scroller.children[items.length];
+      const width =
+        next.getBoundingClientRect().left - first.getBoundingClientRect().left;
+      if (width <= 0) return;
+
+      // One group includes the gap before the following copy. Use the original
+      // track length to retain both the starting icons and the travel speed.
+      const gap = parseFloat(getComputedStyle(scroller).columnGap);
+      const originalWidth = originalCopies * width - gap;
+      groupWidth.current = width;
+      scrollToOffset((originalWidth - container.clientWidth) / 2);
+      scroller.style.setProperty("--scroll-distance", `-${width}px`);
+      const seconds = DURATION_SECONDS[speed] * width / originalWidth;
+      scroller.style.setProperty("--animation-duration", `${seconds}s`);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(container);
+    observer.observe(scroller);
+    return () => observer.disconnect();
+  }, [speed, items.length, originalCopies]);
 
   return (
     <div
@@ -179,10 +187,11 @@ export const InfiniteMovingItems = ({
     >
       <ul
         ref={scrollerRef}
-        className={cn(
-          "flex min-w-full items-center shrink-0 gap-10 py-4 w-max flex-nowrap select-none",
-          start && !isDragging && "animate-scroll",
-        )}
+        style={{
+          animationDirection: direction === "left" ? "normal" : "reverse",
+          animationPlayState: isDragging ? "paused" : "running",
+        }}
+        className="animate-scroll flex min-w-full items-center shrink-0 gap-10 py-4 w-max flex-nowrap select-none"
       >
         {repeatedItems.map((item) => (
           <li key={item.key} aria-hidden={item.duplicate || undefined}>

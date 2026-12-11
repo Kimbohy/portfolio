@@ -1,56 +1,41 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { ProjectImage } from "@/const/works";
 
 const EXCHANGE_DELAY = 150;
 
-/**
- * Logique partagée par les piles d'images (web et mobile) :
- *  - `bringToFront(i)` : met l'image cliquée en première position
- *  - `rotate()`        : envoie la première image à la fin (swipe)
- */
 export function useImageStack(initialImages: ProjectImage[]) {
   const [images, setImages] = useState(initialImages);
   const [isExchanging, setIsExchanging] = useState(false);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingOrder = useRef(initialImages);
 
   useEffect(() => {
-    return () => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    };
-  }, []);
+    if (!isExchanging) return;
+    const timeout = setTimeout(() => {
+      setImages(pendingOrder.current);
+      setIsExchanging(false);
+    }, EXCHANGE_DELAY);
+    return () => clearTimeout(timeout);
+  }, [isExchanging]);
 
-  const reorder = useCallback(
-    (reorderFn: (list: ProjectImage[]) => ProjectImage[]) => {
-      setIsExchanging(true);
-      timeoutRef.current = setTimeout(() => {
-        setImages(reorderFn);
-        setIsExchanging(false);
-      }, EXCHANGE_DELAY);
-    },
-    [],
-  );
+  function exchange(next: ProjectImage[]) {
+    pendingOrder.current = next;
+    setIsExchanging(true);
+  }
 
-  const bringToFront = useCallback(
-    (index: number) =>
-      reorder((list) => {
-        const next = [...list];
-        const [clicked] = next.splice(index, 1);
-        next.unshift(clicked);
-        return next;
-      }),
-    [reorder],
-  );
+  function bringToFront(src: string) {
+    const next = [...pendingOrder.current];
+    const index = next.findIndex((image) => image.src === src);
+    if (index < 0) return;
+    const [clicked] = next.splice(index, 1);
+    next.unshift(clicked);
+    exchange(next);
+  }
 
-  const rotate = useCallback(
-    () =>
-      reorder((list) => {
-        if (list.length < 2) return list;
-        const [first, ...rest] = list;
-        return [...rest, first];
-      }),
-    [reorder],
-  );
+  function rotate() {
+    const [front, ...rest] = pendingOrder.current;
+    if (rest.length) exchange([...rest, front]);
+  }
 
   return { images, isExchanging, bringToFront, rotate };
 }

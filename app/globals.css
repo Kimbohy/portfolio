@@ -141,13 +141,12 @@ html {
     transform: translateX(0);
   }
   100% {
-    transform: translateX(-100%);
+    transform: translateX(var(--scroll-distance, 0px));
   }
 }
 
 .animate-scroll {
   animation: scroll var(--animation-duration, 40s) linear infinite;
-  animation-direction: var(--animation-direction, forwards);
   animation-fill-mode: forwards;
 }
 
